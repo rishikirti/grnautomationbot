@@ -4,6 +4,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import BOT.Vertex.VertexAI;
+import BOT.Vertex.VertexAIPDF;
 import Config.ConfigurationManager;
 
 import java.io.IOException;
@@ -20,8 +21,7 @@ import Functions.*;
 
 public class OCR_Sample {
 
-    public static String processVendorTemplate(JSONArray ocr_data_vision, String vendorCode, String template,
-            String path, JSONObject Supplier_Object, JSONObject ShipToObj) {
+    public static String processVendorTemplate(JSONArray ocr_data_vision, String vendorCode, String template, String path, JSONObject Supplier_Object, JSONObject ShipToObj,String vertexResponse) {
 
         try {
 
@@ -515,7 +515,7 @@ public class OCR_Sample {
                                    
                                     if (details_vertex_flag[0] || gate_entry_payload.getString("invoice_number").isEmpty() || gate_entry_payload.getString("invoice_date").isEmpty() || poNumber==0 || taxable_value==0 || amount == 0) {
                                         System.out.println("empty");
-                                        gate_entry_payload = VertexAI.sendToVertexAI(gate_entry_payload,file_name);
+                                        gate_entry_payload = VertexAIPDF.sendToVertexAI(gate_entry_payload,file_name,vertexResponse);
                                     }else{
                                         System.out.println("not empyt");
                                         System.out.println(gate_entry_payload);
@@ -559,8 +559,7 @@ public class OCR_Sample {
                                     vendorCodeValue = vendorCodeValue.trim(); // Trim the value
 
                                     gate_entry_payload.put("vendor_code", vendorCodeValue);
-                                    JSONObject documentAI_payload = documentAI.sendToDocumentAI(gate_entry_payload,
-                                            file_name);
+                                    JSONObject documentAI_payload = documentAI.sendToDocumentAI(gate_entry_payload,file_name);
                                     System.out.println("Payload after Document AI : " + gate_entry_payload);
 
                                     

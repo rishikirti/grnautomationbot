@@ -1,11 +1,11 @@
 package BOT;
-// testing 
 import java.nio.file.StandardCopyOption;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
 
 import BOT.STOT.STOT;
+import BOT.Vertex.VertexAIPDF;
 import Config.ConfigurationManager;
 import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
@@ -81,9 +81,21 @@ public class OCRBot {
                         full_source_file_path = sourceFolderPath + "\\" + fileName;
                         System.out.println("File Name: " + full_source_file_path);
 
+
+                        JSONObject Supplier_Object = new JSONObject();
+                        String vertexResponse = "";
+
                         JSONArray ocr_data_vision = OCRFunctions.getOCRData(sourceFolderPath + "\\" + fileName);
-                        JSONObject Supplier_Object = JDEFunctions.getVendorDetails(ocr_data_vision.toString(),
-                                ocr_data_vision.getJSONObject(0).optString("description"));
+                        Supplier_Object = JDEFunctions.getVendorDetails(ocr_data_vision.toString(),ocr_data_vision.getJSONObject(0).optString("description"));
+
+                        System.out.println(Supplier_Object.isEmpty());
+
+
+                        if (Supplier_Object.isEmpty()) {
+                            System.out.println("GSTIN Not found with vision, now fetching with vertex AI.");
+                            vertexResponse = VertexAIPDF.VertexAIPostRequest(full_source_file_path).replace("null", "\\\"\\\"");
+                            Supplier_Object = JDEFunctions.getVendorDetails(vertexResponse, vertexResponse);
+                        }
 
                         String center = Supplier_Object.optString("CenterValue");
                         String vendorCode = Supplier_Object.optString("AddressBookCode");
@@ -119,14 +131,14 @@ public class OCRBot {
                                 gate_entry_payload.put("status", gate_status);
                                 String Gate_Number = APBackendAPICall.getGateNumber("GATE01-Inward");
                                 gate_entry_payload.put("gate_number", Gate_Number);
-                                SendMail.send("template-not-found", "Template Not Found",Supplier_Object.getInt("AddressBookCode"),Supplier_Object.getString("MailingName"), true, full_source_file_path);
+                                if (ConfigurationManager.getDeployment().equals("true")) {
+                                    SendMail.send("template-not-found", "Template Not Found",Supplier_Object.getInt("AddressBookCode"),Supplier_Object.getString("MailingName"), true, full_source_file_path);
+                                }
                                 APBackendAPICall.postGATEData(gate_entry_payload, full_source_file_path);
                                 gate_number = Gate_Number;
                             } else {
                                 System.out.println("Bill Found ");
-                                gate_number = OCR_Sample.processVendorTemplate(ocr_data_vision, vendorCode, template,
-                                        full_source_file_path, Supplier_Object,
-                                        Supplier_Object.getJSONObject("ShipToObj"));
+                                gate_number = OCR_Sample.processVendorTemplate(ocr_data_vision, vendorCode, template, full_source_file_path, Supplier_Object,Supplier_Object.getJSONObject("ShipToObj"),vertexResponse);
                             }
 
                             if (gate_number == null) {
@@ -137,9 +149,9 @@ public class OCRBot {
                                     System.out.println("Created Error Folder For Today's date");
                                     skippedFolder.mkdirs();
                                 }
-                                SendMail.send("Error", "Invoice moved to Error",
-                                        Supplier_Object.getInt("AddressBookCode"),
-                                        Supplier_Object.getString("MailingName"), true, full_source_file_path);
+                                if (ConfigurationManager.getDeployment().equals("true")) {
+                                    SendMail.send("Error", "Invoice moved to Error",Supplier_Object.getInt("AddressBookCode"),Supplier_Object.getString("MailingName"), true, full_source_file_path);
+                                }
                             }
 
                             // Create a Path object for the target file
@@ -153,8 +165,9 @@ public class OCRBot {
                                     System.out.println("Created Error Folder For Today's date");
                                     errorFolder.mkdirs();
                                 }
-                                SendMail.send(parts[0], parts[1], Supplier_Object.getInt("AddressBookCode"),
-                                        Supplier_Object.getString("MailingName"), true, full_source_file_path);
+                                if (ConfigurationManager.getDeployment().equals("true")) {
+                                    SendMail.send(parts[0], parts[1], Supplier_Object.getInt("AddressBookCode"),Supplier_Object.getString("MailingName"), true, full_source_file_path);
+                                }
 
                             } else if (gate_number.equals("Duplicate Invoice")) {
                                 gate_number = fileName;
@@ -164,9 +177,9 @@ public class OCRBot {
                                     System.out.println("Created Duplicate Folder For Today's date");
                                     duplicateFolder.mkdirs();
                                 }
-                                SendMail.send("duplicate-invoice", "Duplicate Invoice Number found!",
-                                        Supplier_Object.getInt("AddressBookCode"),
-                                        Supplier_Object.getString("MailingName"), true, full_source_file_path);
+                                if (ConfigurationManager.getDeployment().equals("true")) {
+                                    SendMail.send("duplicate-invoice", "Duplicate Invoice Number found!", Supplier_Object.getInt("AddressBookCode"),Supplier_Object.getString("MailingName"), true, full_source_file_path);
+                                }
                             } else {
                                 gate_number = gate_number + ".pdf";
                             }
@@ -196,9 +209,9 @@ public class OCRBot {
                         } else {
                             gate_number = fileName;
                             Path targetFilePathForError = new File(targetErrorFolderPath, gate_number).toPath();
-                            SendMail.send("vendor-not-found",
-                                    "Due to GSTIN ,PAN and CIN not present or clear in Invoice", 0, "", true,
-                                    full_source_file_path);
+                            if (ConfigurationManager.getDeployment().equals("true")) {   
+                                SendMail.send("vendor-not-found", "Due to GSTIN ,PAN and CIN not present or clear in Invoice", 0, "", true,full_source_file_path);
+                            }
                             Files.move(sourceFilePath, targetFilePathForError, StandardCopyOption.REPLACE_EXISTING);
 
                         }
@@ -211,22 +224,27 @@ public class OCRBot {
             }
         } catch (Exception e) {
             System.out.println("Error in main function : " + e);
-
-            LocalDateTime now = LocalDateTime.now();
-            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
-            String formattedNow = now.format(formatter);
-
-            File oldFile = new File(full_source_file_path);
-            File newFile = new File(sourceFolderPath + "\\" + formattedNow.replaceAll("[^a-zA-Z0-9]", "") + ".pdf");
-            boolean renamed = oldFile.renameTo(newFile);
-            System.out.println(newFile.getAbsolutePath());
-
-            if (renamed) {
-                System.out.println("File renamed successfully");
-            } else {
-                System.out.println("Failed to rename file");
+            if (e.getMessage().equals("A JSONObject text must begin with '{' at 0 [character 1 line 1]")) {
+                
+                LocalDateTime now = LocalDateTime.now();
+                DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+                String formattedNow = now.format(formatter);
+    
+                File oldFile = new File(full_source_file_path);
+                File newFile = new File(sourceFolderPath + "\\" + formattedNow.replaceAll("[^a-zA-Z0-9]", "") + ".pdf");
+                boolean renamed = oldFile.renameTo(newFile);
+                System.out.println(newFile.getAbsolutePath());
+    
+                if (renamed) {
+                    System.out.println("File renamed successfully");
+                } else {
+                    System.out.println("Failed to rename file");
+                }
+                if (ConfigurationManager.getDeployment().equals("true")) {               
+                    SendMail.send("Bot Down", e.toString(), 0, null, renamed, newFile.getAbsolutePath());
+                }
             }
-            SendMail.send("Bot Down", e.toString(), 0, null, renamed, newFile.getAbsolutePath());
+
         }
     }
 }
