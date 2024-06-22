@@ -77,7 +77,6 @@ public class JDEFunctions {
 
         if (!supplierObj.optString("SupplierType").equalsIgnoreCase("InterCompany")){
             supplierObj = getAddressBookObj(GSTIN,ocr_String,CIN,PAN);
-            System.out.println(supplierObj.isEmpty());
             if (!supplierObj.isEmpty()) {
                 String jdbcUrl = ConfigurationManager.getJDEURL();
                 String username = ConfigurationManager.getUsername();
@@ -137,7 +136,7 @@ public class JDEFunctions {
             String cin = CIN;
             String pan = PAN;
             if (pan != null && !pan.trim().isEmpty()) {
-                
+                System.out.println("PAN Number found: "+pan);
                 String payload_pan = "table/F75I210?$filter=F75I210.I75ECCN CONTAINS "+PAN+"&$field=F75I210.AN8";
                 String jsonResponse_pan = sendJDEGetRequest( ConfigurationManager.getOrchURL()+"/jderest/v2/dataservice/"+payload_pan, "JDE");
                 int f0101_an8_pan = getAddressBookNumber(jsonResponse_pan);

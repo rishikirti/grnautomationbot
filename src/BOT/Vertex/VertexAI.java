@@ -167,7 +167,7 @@ public class VertexAI {
                     vision_payload.put("state", vertex_payload.get("state"));
                     vision_payload.put("vehicle_nbr", vertex_payload.get("vehicle_number"));
                    
-
+                    System.out.println(vertex_payload.get("irn_number_or_invoice_reference_number"));
 
                     String IRN = (String) vertex_payload.get("irn_number_or_invoice_reference_number");
                     if (IRN.length()>50) {
