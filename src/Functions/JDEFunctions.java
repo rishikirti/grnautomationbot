@@ -132,8 +132,7 @@ public class JDEFunctions {
         JSONObject addressBook_obj = new JSONObject();
         int f0101_an8 = 0;
         if (GSTIN != null && !GSTIN.trim().isEmpty()) {
-            String jsonResponse = sendJDEGetRequest(
-                    ConfigurationManager.getOrchURL() + "/jderest/v2/dataservice/" + payload, "JDE");
+            String jsonResponse = sendJDEGetRequest(ConfigurationManager.getOrchURL() + "/jderest/v2/dataservice/" + payload, "JDE");
             f0101_an8 = getAddressBookNumberFromV5600001(jsonResponse);
         }
         if (f0101_an8 > 0) {
@@ -508,9 +507,20 @@ public class JDEFunctions {
             JSONObject firstRow = rowset.getJSONObject(0);
             return firstRow.optInt("F75I210_AN8");
         } else if (rowset.length() > 1) {
-            System.out.println(full_pdf_path);
+            System.out.println("Multiple Vendor code present on same GSTIN.");
+
             String vertexResponse = VertexAIPDF.VertexAIPostRequest(full_pdf_path).replace("null", "\\\"\\\"");
             OCRBot.vertexResponse = vertexResponse;
+
+            JSONObject json = new JSONObject(vertexResponse.replace("```json", "").replace("```", ""));       
+            String appayload = json.getJSONArray("candidates").getJSONObject(0).getJSONObject("content").getJSONArray("parts").getJSONObject(0).getString("text");
+            JSONObject vertex_payload = new JSONObject(appayload);
+            System.out.println(vertex_payload);
+            System.out.println(vertex_payload.get("vendor_code"));
+            System.out.println(vertex_payload.get("Vendor_No."));
+            System.out.println(vertex_payload.get("supplier's_Ref"));
+
+
         }
         return 0; // No data or no F75I210_AN8 value found
     }
