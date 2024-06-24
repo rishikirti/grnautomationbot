@@ -516,9 +516,9 @@ public class JDEFunctions {
             String appayload = json.getJSONArray("candidates").getJSONObject(0).getJSONObject("content").getJSONArray("parts").getJSONObject(0).getString("text");
             JSONObject vertex_payload = new JSONObject(appayload);
             System.out.println(vertex_payload);
-            System.out.println(vertex_payload.get("vendor_code"));
-            System.out.println(vertex_payload.get("Vendor_No."));
-            System.out.println(vertex_payload.get("supplier's_Ref"));
+            System.out.println(vertex_payload.getString("vendor_code"));
+            System.out.println(vertex_payload.getString("Vendor_No."));
+            System.out.println(vertex_payload.getString("supplier's_Ref"));
 
 
         }
