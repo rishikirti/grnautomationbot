@@ -182,8 +182,12 @@ public class VertexAIPDF {
                         
                         System.out.println( lineItem.getString("Extract_unit_amount_or_Rate_Not_Base_Rate"));
                         blankobj.put("quantity", lineItem.getString("quantity_or_QTY").replaceAll("[^\\d.]", ""));
-                        total_line_weight[0] = total_line_weight[0] + Double.parseDouble(lineItem.getString("quantity_or_QTY").replaceAll("[^\\d.]", ""));
-                        
+                        Double line_weight = 0.0;
+                        if(!lineItem.getString("quantity_or_QTY").isEmpty()){
+                            line_weight=Double.parseDouble(lineItem.getString("quantity_or_QTY").replaceAll("[^\\d.]", ""));
+                        }
+
+                        total_line_weight[0] = total_line_weight[0] + line_weight;
                         try {
                             JSONObject visionLineItem = visionDetails.getJSONObject(i);
                             if (visionLineItem.getString("unit_amount").equals("")) {
