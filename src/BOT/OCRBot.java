@@ -20,7 +20,9 @@ import Functions.*;
 
 public class OCRBot {
 
+    public static String vertexResponse = "";
     public static void main(String[] args) throws Exception {
+        
         String full_source_file_path = "";
         String sourceFolderPath = "";
         try {
@@ -41,8 +43,7 @@ public class OCRBot {
             if (ConfigurationManager.getDeployment().equals("true")) {
                 sourceFolderPath = ConfigurationManager.getSourceFolderPath();
                 targetErrorFolderPath = ConfigurationManager.getSourceFolderPath() + "\\vendor-not-found\\";
-                targetFolderPath = ConfigurationManager.getSourceFolderPath() + "\\Processed\\"
-                        + dateFormat.format(currentDate) + "\\";
+                targetFolderPath = ConfigurationManager.getSourceFolderPath() + "\\Processed\\"  + dateFormat.format(currentDate) + "\\";
             } else {
                 sourceFolderPath = currentDir + "\\invoices";
                 targetErrorFolderPath = currentDir + "\\invoices\\vendor-not-found\\";
@@ -77,16 +78,16 @@ public class OCRBot {
             for (File file : files) {
                 if (file.isFile() && file.getName().toLowerCase().endsWith(".pdf")) {
                     try {
+                        vertexResponse = "";
                         String fileName = file.getName();
                         full_source_file_path = sourceFolderPath + "\\" + fileName;
                         System.out.println("File Name: " + full_source_file_path);
 
 
                         JSONObject Supplier_Object = new JSONObject();
-                        String vertexResponse = "";
 
                         JSONArray ocr_data_vision = OCRFunctions.getOCRData(sourceFolderPath + "\\" + fileName);
-                        Supplier_Object = JDEFunctions.getVendorDetails(ocr_data_vision.toString(),ocr_data_vision.getJSONObject(0).optString("description"));
+                        Supplier_Object = JDEFunctions.getVendorDetails(ocr_data_vision.toString(),ocr_data_vision.getJSONObject(0).optString("description"),full_source_file_path);
 
                         System.out.println(Supplier_Object.isEmpty());
 
@@ -94,7 +95,8 @@ public class OCRBot {
                         if (Supplier_Object.isEmpty()) {
                             System.out.println("GSTIN Not found with vision, now fetching with vertex AI.");
                             vertexResponse = VertexAIPDF.VertexAIPostRequest(full_source_file_path).replace("null", "\\\"\\\"");
-                            Supplier_Object = JDEFunctions.getVendorDetails(vertexResponse, vertexResponse);
+                            Supplier_Object = JDEFunctions.getVendorDetails(vertexResponse, vertexResponse,full_source_file_path);
+                            System.out.println(Supplier_Object);
                         }
 
                         String center = Supplier_Object.optString("CenterValue");
@@ -224,7 +226,7 @@ public class OCRBot {
             }
         } catch (Exception e) {
             System.out.println("Error in main function : " + e);
-            if (e.getMessage().equals("A JSONObject text must begin with '{' at 0 [character 1 line 1]")) {
+            // if (e.getMessage().equals("A JSONObject text must begin with '{' at 0 [character 1 line 1]")) {
                 
                 LocalDateTime now = LocalDateTime.now();
                 DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
@@ -246,5 +248,5 @@ public class OCRBot {
             }
 
         }
-    }
+    // }
 }

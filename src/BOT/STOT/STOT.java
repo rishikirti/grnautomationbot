@@ -123,20 +123,20 @@ public class STOT {
 
                 System.out.println("JDEResponseError : "+JDEResponseError);
 
-                if (JDEResponseError == 0) {
+                if (JDEResponseError == 0 && i ==2) {
                     System.out.println(st_ot_details);
                     GateNumber = processStockTransfer(Supplier_Object, ShipTo_Object, ShipTo_Object, vendorInvoiceNumber, poNumber, st_ot_details, file_name, ocr_string);
                     return GateNumber;
-                } else if (JDEResponseError == 1){
+                } else if (JDEResponseError == 1 && i ==2){
                     System.out.println("Not Found in Either Table F42119 & F4211");
                     return "Error: Not Found in Either Table F42119 & F4211";
-                }else if (JDEResponseError == 2) {
+                }else if (JDEResponseError == 2 && i ==2) {
                     System.out.println("Found But ST Order at Cancel Status");
                     return "Error: Found But ST Order at Cancel Status";
-                }else if (JDEResponseError == 3) {
+                }else if (JDEResponseError == 3 && i ==2) {
                     System.out.println("Found but Eway Bill Not found In case of RW/R4");
                     return "Error: Found but Eway Bill Not found In case of RW/R4";
-                }else if (JDEResponseError == 4) {
+                }else if (JDEResponseError == 4 && i ==2) {
                     System.out.println("Found But IRN Number Not Found in case RI");
                     return "Error: Found But IRN Number Not Found in case RI";
                 }

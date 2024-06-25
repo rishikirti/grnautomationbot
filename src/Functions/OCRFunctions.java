@@ -428,7 +428,7 @@ public class OCRFunctions {
                                       
                                         if (   !temp_sn.equals("")) {
                                             
-                                            int tempNumber = Integer.parseInt(temp_sn.replaceAll("[^0-9]", ""));
+                                            int tempNumber = Integer.parseInt(temp_sn.replaceAll("[^0-9]", "0"));
                                             if (j == tempNumber) {
                                                 String s_no =  temp_sn.replaceAll("[^0-9]", "");
                                                 String item_code = req_body_details.getOrDefault("PRODUCT_" + j, "");

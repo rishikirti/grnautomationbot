@@ -182,8 +182,12 @@ public class VertexAIPDF {
                         
                         System.out.println( lineItem.getString("Extract_unit_amount_or_Rate_Not_Base_Rate"));
                         blankobj.put("quantity", lineItem.getString("quantity_or_QTY").replaceAll("[^\\d.]", ""));
-                        total_line_weight[0] = total_line_weight[0] + Double.parseDouble(lineItem.getString("quantity_or_QTY").replaceAll("[^\\d.]", ""));
-                        
+                        Double line_weight = 0.0;
+                        if(!lineItem.getString("quantity_or_QTY").isEmpty()){
+                            line_weight=Double.parseDouble(lineItem.getString("quantity_or_QTY").replaceAll("[^\\d.]", ""));
+                        }
+
+                        total_line_weight[0] = total_line_weight[0] + line_weight;
                         try {
                             JSONObject visionLineItem = visionDetails.getJSONObject(i);
                             if (visionLineItem.getString("unit_amount").equals("")) {
@@ -344,7 +348,7 @@ public class VertexAIPDF {
                 "        }\n" +
                 "      },\n" +
                 "      {\n" +
-                "        \"text\": \"Extract the below data and return it in same format {\\\"Extract all GSTIN Numbers\\\":\\\"\\\",\\\"vendor_code_or_supplier_ref\\\":\\\"\\\",\\\"purchase_order_number_and_type\\\":\\\"\\\",\\\"Fetch_Invoice_No._or_invoice_number_Not _Reference_Number\\\":\\\"\\\",\\\"invoice_date\\\":\\\"\\\",\\\"vehicle_number\\\":\\\"\\\",\\\"state\\\":\\\"\\\",\\\"workOrderNumber\\\":0,\\\"irn_number_or_invoice_reference_number\\\":\\\"\\\",\\\"eway_Bill\\\":\\\"\\\",\\\"po_type\\\":\\\"\\\",\\\"purchase_order_date\\\":\\\"\\\",\\\"total_weight_or_quantity_of_invoice\\\":\\\"\\\",\\\"sgst_percentage\\\":\\\"\\\",\\\"sgst_amount\\\":\\\"\\\",\\\"cgst_percentage\\\":\\\"\\\",\\\"cgst_amount\\\":\\\"\\\",\\\"igst_percentage\\\":\\\"\\\",\\\"igst_amount\\\":\\\"\\\",\\\"taxable_value\\\":\\\"\\\",\\\"total_amount\\\":\\\"\\\",\\\"details\\\":[{\\\"s_no\\\":\\\"\\\",\\\"item_code_or_description\\\":\\\"\\\",\\\"description\\\":\\\"\\\",\\\"hsn_code_or_sac_code\\\":\\\"\\\",\\\"uom\\\":\\\"\\\",\\\"quantity_or_QTY\\\":\\\"\\\",\\\"Extract_unit_amount_or_Rate_Not_Base_Rate\\\":\\\"\\\",\\\"total_line_item_amount\\\":\\\"\\\"}] }\"\n" +
+                "        \"text\": \"Extract the below data and return it in same format {\\\"Extract all GSTIN Numbers\\\":\\\"\\\",\\\"purchase_order_number_and_type\\\":\\\"\\\",\\\"Fetch_Invoice_No._or_invoice_number_Not _Reference_Number\\\":\\\"\\\",\\\"invoice_date\\\":\\\"\\\",\\\"vehicle_number\\\":\\\"\\\",\\\"state\\\":\\\"\\\",\\\"workOrderNumber\\\":0,\\\"irn_number_or_invoice_reference_number\\\":\\\"\\\",\\\"eway_Bill\\\":\\\"\\\",\\\"po_type\\\":\\\"\\\",\\\"purchase_order_date\\\":\\\"\\\",\\\"total_weight_or_quantity_of_invoice\\\":\\\"\\\",\\\"sgst_percentage\\\":\\\"\\\",\\\"sgst_amount\\\":\\\"\\\",\\\"cgst_percentage\\\":\\\"\\\",\\\"cgst_amount\\\":\\\"\\\",\\\"igst_percentage\\\":\\\"\\\",\\\"igst_amount\\\":\\\"\\\",\\\"taxable_value\\\":\\\"\\\",\\\"total_amount\\\":\\\"\\\",\\\"supplier's_Ref\\\":\\\"\\\",\\\"vendor_code\\\":\\\"\\\",\\\"Vendor_No.\\\":\\\"\\\",\\\"details\\\":[{\\\"s_no\\\":\\\"\\\",\\\"item_code_or_description\\\":\\\"\\\",\\\"description\\\":\\\"\\\",\\\"hsn_code_or_sac_code\\\":\\\"\\\",\\\"uom\\\":\\\"\\\",\\\"quantity_or_QTY\\\":\\\"\\\",\\\"Extract_unit_amount_or_Rate_Not_Base_Rate\\\":\\\"\\\",\\\"total_line_item_amount\\\":\\\"\\\"}] }\"\n" +
                 "      }\n" +
                 "    ]\n" +
                 "  },\n" +

@@ -104,7 +104,9 @@ public class REGEXFunctions {
             Matcher matcher = regexPattern.matcher(ocrText);
             
             while (matcher.find()) {
-                uniqueRSBBUs.add(matcher.group(1));
+                if (!matcher.group(1).isEmpty() && matcher.group(1).length() <= 5) {
+                    uniqueRSBBUs.add(matcher.group(1));
+                }
             }
             
             // If we find any valid codes that are 5 digits or less, we break out of the loop
