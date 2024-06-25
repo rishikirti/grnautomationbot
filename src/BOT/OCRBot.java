@@ -22,6 +22,7 @@ public class OCRBot {
 
     public static String vertexResponse = "";
     public static void main(String[] args) throws Exception {
+        
         String full_source_file_path = "";
         String sourceFolderPath = "";
         try {

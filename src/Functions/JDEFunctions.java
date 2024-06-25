@@ -12,8 +12,11 @@ import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.Base64;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -47,7 +50,7 @@ public class JDEFunctions {
             }
             if (!cinList.isEmpty()) {
                 for (String cin : cinList) {
-                    CIN = cin;
+                    // CIN = cin;
                 }
             }
             if (!panList.isEmpty()) {
@@ -509,17 +512,49 @@ public class JDEFunctions {
         } else if (rowset.length() > 1) {
             System.out.println("Multiple Vendor code present on same GSTIN.");
 
-            String vertexResponse = VertexAIPDF.VertexAIPostRequest(full_pdf_path).replace("null", "\\\"\\\"");
-            OCRBot.vertexResponse = vertexResponse;
+            String vertexResponse = "";
+            if (OCRBot.vertexResponse.equals("")) {
+                vertexResponse = VertexAIPDF.VertexAIPostRequest(full_pdf_path).replace("null", "\\\"\\\"");
+                OCRBot.vertexResponse = vertexResponse;
+            } else {
+                vertexResponse = OCRBot.vertexResponse;
+            }
 
             JSONObject json = new JSONObject(vertexResponse.replace("```json", "").replace("```", ""));       
             String appayload = json.getJSONArray("candidates").getJSONObject(0).getJSONObject("content").getJSONArray("parts").getJSONObject(0).getString("text");
             JSONObject vertex_payload = new JSONObject(appayload);
             System.out.println(vertex_payload);
-            System.out.println(vertex_payload.getString("vendor_code"));
-            System.out.println(vertex_payload.getString("Vendor_No."));
-            System.out.println(vertex_payload.getString("supplier's_Ref"));
+        
+            String vendorcode = vertex_payload.getString("vendor_code");
+            String vendorNo = vertex_payload.getString("Vendor_No.");
+            String suppliersRef = vertex_payload.getString("supplier's_Ref");
 
+            Set<String> uniqueValues = new HashSet<>();
+
+            if (!vendorcode.isEmpty()) {
+                uniqueValues.add(vendorcode.replaceAll("[^0-9]", ""));
+            }
+            if (!vendorNo.isEmpty()) {
+                uniqueValues.add(vendorNo.replaceAll("[^0-9]", ""));
+            }
+            if (!suppliersRef.isEmpty()) {
+                uniqueValues.add(suppliersRef.replaceAll("[^0-9]", ""));
+            }
+
+            List<String> uniqueValuesList = new ArrayList<>(uniqueValues);
+            if (uniqueValuesList.size() == 1) {
+                System.out.println("Vendor code found in Invoice : "+uniqueValuesList.get(0));
+                System.out.println("Vendor code found on GSTIN : "+rowset);
+                for (int i = 0; i < rowset.length(); i++) {
+                    JSONObject firstRow = rowset.getJSONObject(i);
+                    System.out.println(uniqueValuesList.get(0).contains(firstRow.get("F75I210_AN8").toString()));
+                    if (uniqueValuesList.get(0).contains(firstRow.get("F75I210_AN8").toString())) {
+                        return firstRow.optInt("F75I210_AN8");
+                    }
+                }
+                JSONObject firstRow = rowset.getJSONObject(0);
+                return firstRow.optInt("F75I210_AN8");
+            }
 
         }
         return 0; // No data or no F75I210_AN8 value found
@@ -541,3 +576,4 @@ public class JDEFunctions {
     }
 
 }
+// OERLIKON BALZERS COATING INDIA PVT. LTD.,ramakrishna ,tube investement 
