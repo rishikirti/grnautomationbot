@@ -123,7 +123,7 @@ public class STOT {
 
                 System.out.println("JDEResponseError : "+JDEResponseError);
 
-                if (JDEResponseError == 0 && i ==2) {
+                if (JDEResponseError == 0) {
                     System.out.println(st_ot_details);
                     GateNumber = processStockTransfer(Supplier_Object, ShipTo_Object, ShipTo_Object, vendorInvoiceNumber, poNumber, st_ot_details, file_name, ocr_string);
                     return GateNumber;
