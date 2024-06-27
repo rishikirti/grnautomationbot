@@ -43,19 +43,24 @@ public class JDEFunctions {
             String CIN = "";
             String PAN = "";
             String RSBBU = "";
-            if (!gstinList.isEmpty()) {
+            if (!gstinList.isEmpty() && gstinList.size() == 1) {
                 for (String gstin : gstinList) {
                     GSTIN = gstin;
+                    break;
                 }
+            }else{
+                // return "Error: "
             }
             if (!cinList.isEmpty()) {
                 for (String cin : cinList) {
                     // CIN = cin;
+                    break;
                 }
             }
             if (!panList.isEmpty()) {
                 for (String pan : panList) {
                     PAN = pan;
+                    break;
                 }
             }
 
@@ -514,7 +519,7 @@ public class JDEFunctions {
 
             String vertexResponse = "";
             if (OCRBot.vertexResponse.equals("")) {
-                vertexResponse = VertexAIPDF.VertexAIPostRequest(full_pdf_path).replace("null", "\\\"\\\"");
+                vertexResponse = VertexAIPDF.VertexAIPostRequest(full_pdf_path).replace("\\\"null\\\"", "\\\"\\\"").replace("null", "\\\"\\\"");
                 OCRBot.vertexResponse = vertexResponse;
             } else {
                 vertexResponse = OCRBot.vertexResponse;

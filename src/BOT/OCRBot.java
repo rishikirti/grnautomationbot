@@ -94,7 +94,7 @@ public class OCRBot {
 
                         if (Supplier_Object.isEmpty()) {
                             System.out.println("GSTIN Not found with vision, now fetching with vertex AI.");
-                            vertexResponse = VertexAIPDF.VertexAIPostRequest(full_source_file_path).replace("null", "\\\"\\\"");
+                            vertexResponse = VertexAIPDF.VertexAIPostRequest(full_source_file_path).replace("\\\"null\\\"", "\\\"\\\"").replace("null", "\\\"\\\"");
                             Supplier_Object = JDEFunctions.getVendorDetails(vertexResponse, vertexResponse,full_source_file_path);
                             System.out.println(Supplier_Object);
                         }
