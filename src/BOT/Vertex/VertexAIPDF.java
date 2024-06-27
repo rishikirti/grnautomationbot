@@ -64,10 +64,10 @@ public class VertexAIPDF {
                     if (Integer.parseInt(vision_payload.getString("vendor_code"))==40005459) {
                         System.out.println(vertex_payload.getString("Fetch_Invoice_No._or_invoice_number_Not _Reference_Number"));
                         if (vertex_payload.getString("Fetch_Invoice_No._or_invoice_number_Not _Reference_Number").indexOf("/")==4) {
-                                vision_payload.put("invoice_number", vertex_payload.getString("Fetch_Invoice_No._or_invoice_number_Not _Reference_Number"));
+                                vision_payload.put("invoice_number", vertex_payload.getString("Fetch_Invoice_No._or_invoice_number_Not _Reference_Number").replaceAll("[^a-zA-Z0-9-/]", ""));
                         }
                     }else{
-                        vision_payload.put("invoice_number", vertex_payload.getString("Fetch_Invoice_No._or_invoice_number_Not _Reference_Number"));
+                        vision_payload.put("invoice_number", vertex_payload.getString("Fetch_Invoice_No._or_invoice_number_Not _Reference_Number").replaceAll("[^a-zA-Z0-9-/]", ""));
                     }
                     
                     vision_payload.put("invoice_date", OtherFunctions.getDateFormatted(vertex_payload.getString("invoice_date")));
