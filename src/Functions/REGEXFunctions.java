@@ -165,45 +165,44 @@ public class REGEXFunctions {
         return poDateValue;
     }
 
-    // public static String extractCustomerPONumber(String ocr_scan) {
-    //     String poNumber = null;
-
-    //     // Pattern for extracting an 8-digit numeric value followed by "OT" with a space
-    //     Pattern pattern = Pattern.compile("\\b(\\d{8} OT)\\b");
-    //     Matcher matcher = pattern.matcher(ocr_scan);
-
-    //     if (matcher.find()) {
-    //         poNumber = matcher.group(1);
-    //     }
-
-    //     return poNumber;
-    // }
-
     public static String extractCustomerPONumber(String ocr_scan) {
-        String[] patterns = {
-            "\\b(\\d{8} OT)\\b",
-            "Customer PO/Date\\s+(\\d{8}+/04)"
-            // "Code:?\\s*(\\d+)" 
-        };
-
         String poNumber = null;
 
-        for (String rsbBUPattern : patterns) {
-            // Pattern for extracting an 8-digit numeric value followed by "OT" with a space
-            Pattern pattern = Pattern.compile(rsbBUPattern);
-            Matcher matcher = pattern.matcher(ocr_scan);
-            
-            if (matcher.find()) {
-                poNumber = matcher.group(1);
-                if (poNumber !=null) {
-                    break;
-                }
-            }
-           
-    
+        // Pattern for extracting an 8-digit numeric value followed by "OT" with a space
+        Pattern pattern = Pattern.compile("\\b(\\d{8} OT)\\b");
+        Matcher matcher = pattern.matcher(ocr_scan);
+
+        if (matcher.find()) {
+            poNumber = matcher.group(1);
         }
+
         return poNumber;
     }
+
+    // public static String extractCustomerPONumber(String ocr_scan) {
+    //     String[] patterns = {
+    //         "\\b(\\d{8} OT)\\b",
+    //         // "Code:?\\s*(\\d+)" 
+    //     };
+
+    //     String poNumber = null;
+
+    //     for (String rsbBUPattern : patterns) {
+    //         // Pattern for extracting an 8-digit numeric value followed by "OT" with a space
+    //         Pattern pattern = Pattern.compile(rsbBUPattern);
+    //         Matcher matcher = pattern.matcher(ocr_scan);
+            
+    //         if (matcher.find()) {
+    //             poNumber = matcher.group(1);
+    //             if (poNumber !=null) {
+    //                 break;
+    //             }
+    //         }
+           
+    
+    //     }
+    //     return poNumber;
+    // }
 
     public static String extractIRNUsingRegex(String input) {
         String regex = "IRN Number:\\s*([0-9a-f]+)";
