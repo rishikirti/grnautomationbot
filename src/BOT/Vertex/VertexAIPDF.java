@@ -179,10 +179,14 @@ public class VertexAIPDF {
                         blankobj.put("uom", lineItem.get("uom"));
                         
                         // System.out.println(lineItem.getString("quantity").replaceAll("[^\\d.]", ""));
-                        
                         System.out.println( lineItem.getString("Extract_unit_amount_or_Rate_Not_Base_Rate"));
                         blankobj.put("quantity", lineItem.getString("quantity_or_QTY").replaceAll("[^\\d.]", ""));
-                        total_line_weight[0] = total_line_weight[0] + Double.parseDouble(lineItem.getString("quantity_or_QTY").replaceAll("[^\\d.]", ""));
+                        Double line_weight = 0.0;
+                        if(!lineItem.getString("quantity_or_QTY").isEmpty()){
+                            line_weight=Double.parseDouble(lineItem.getString("quantity_or_QTY").replaceAll("[^\\d.]", ""));
+                        }
+
+                        total_line_weight[0] = total_line_weight[0] + line_weight;
                         
                         try {
                             JSONObject visionLineItem = visionDetails.getJSONObject(i);
@@ -207,7 +211,7 @@ public class VertexAIPDF {
                     
                     String we = ((String) vertex_payload.get("total_weight_or_quantity_of_invoice")).isEmpty() || vertex_payload.get("total_weight_or_quantity_of_invoice") == null 
                     ? "0" 
-                    : ((String) vertex_payload.get("total_weight_or_quantity_of_invoice")).replaceAll("^[^\\d.]*|[^\\d.]*$", "").replaceAll(",", "");
+                    : ((String) vertex_payload.get("total_weight_or_quantity_of_invoice")).replaceAll("[^\\d.]", "");
                 
                     Double totol_we = Double.parseDouble(we);
                     

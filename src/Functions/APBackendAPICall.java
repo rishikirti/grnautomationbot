@@ -200,5 +200,10 @@ public class APBackendAPICall {
         String gateNumber_final = firstObject.getString("gateNumber");
         return gateNumber_final;
     }
+
+    private static String sanitizeJson(String json) {
+        // Remove all Cyrillic characters
+        return json.replaceAll("[\\p{IsCyrillic}]", "").replaceAll("[\\p{Cntrl}&&[^\r\n\t]]", "");
+    }
     
 }

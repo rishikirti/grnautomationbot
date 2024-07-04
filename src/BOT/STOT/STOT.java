@@ -19,14 +19,20 @@ public class STOT {
             String ocr_string) throws Exception {
         String GateNumber = null;
         String vendorInvoiceNumber = REGEXFunctions.extractInvoiceNumber(ocr_string, "\\b23\\d{6}(?!\\s*OT)\\b");
-
+        
         if (vendorInvoiceNumber == null) {
             // vendorInvoiceNumber = REGEXFunctions.extractInvoiceNumber(ocr_string,//
             // "Invoice #\\s*(\\d+)");
             vendorInvoiceNumber = REGEXFunctions.extractInvoiceNumber(ocr_string, "Invoice #\\s*(\\d+)\\s*");
+            if (vendorInvoiceNumber == null) {
+                vendorInvoiceNumber = REGEXFunctions.extractInvoiceNumber1(ocr_string);
+            }
             vendorInvoiceNumber = vendorInvoiceNumber.replace("Invoice # ", "").replaceAll("\"|\n", "").replace(" ","");
             vendorInvoiceNumber = vendorInvoiceNumber.replaceAll("[^\\d]", "");
         }
+        
+       
+        
         System.out.println("==" + vendorInvoiceNumber.replaceAll("Invoice#", "") + "==");
 
         String poDateValue = REGEXFunctions.extractCustomerPODateValue(ocr_string);
@@ -142,7 +148,8 @@ public class STOT {
                 }
 
             } else {
-                System.out.println("Invoice Number Not Found in OCR Scan ");
+                System.out.println("Invoice Number Or PO Number Not Found in OCR Scan");
+                return "Error: Invoice Number Or PO Number Not Found in OCR Scan";
             }
 
         }

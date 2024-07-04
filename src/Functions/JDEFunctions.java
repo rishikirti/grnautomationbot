@@ -35,7 +35,7 @@ public class JDEFunctions {
 
             JSONObject supplierObj = new JSONObject();
             JSONObject ShipToObj = new JSONObject();
-            List<String> gstinList = REGEXFunctions.extractGSTINs(ocr_String);
+            List<String> gstinList = REGEXFunctions.extractGSTINs(ocr_String.replace(" ", ""));
             List<String> cinList = REGEXFunctions.extractCINNumber(ocr_String);
             List<String> panList = REGEXFunctions.extractPANNumber(ocr_String);
             List<String> rsbBuList = REGEXFunctions.extractRSBVendorCode(ocr_string_final);
@@ -557,9 +557,9 @@ public class JDEFunctions {
                         return firstRow.optInt("F75I210_AN8");
                     }
                 }
-                JSONObject firstRow = rowset.getJSONObject(0);
-                return firstRow.optInt("F75I210_AN8");
             }
+            JSONObject firstRow = rowset.getJSONObject(0);
+            return firstRow.optInt("F75I210_AN8");
 
         }
         return 0; // No data or no F75I210_AN8 value found

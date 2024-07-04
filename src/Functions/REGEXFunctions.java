@@ -136,6 +136,21 @@ public class REGEXFunctions {
         return value;
     }
 
+    public static String extractInvoiceNumber1(String text) {
+        // Regular expression to extract the invoice number
+        String pattern = "RI Invoice#\\s*\\[Consignor/Consignee Information\\]\\s*(\\d+)";
+        // Compile the pattern
+        Pattern r = Pattern.compile(pattern);
+
+        // Create a matcher object
+        Matcher m = r.matcher(text);
+        if (m.find()) {
+            return m.group(1);
+        } else {
+            return null;
+        }
+    }
+
     public static String extractCustomerPODateValue(String ocr_scan) {
         String poDateValue = null;
 
