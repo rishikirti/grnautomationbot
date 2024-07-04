@@ -23,7 +23,7 @@ public class STOT {
         if (vendorInvoiceNumber == null) {
             // vendorInvoiceNumber = REGEXFunctions.extractInvoiceNumber(ocr_string,//
             // "Invoice #\\s*(\\d+)");
-            vendorInvoiceNumber = REGEXFunctions.extractInvoiceNumber(ocr_string, "Invoice #\\s*(\\d+)\\s*");
+            vendorInvoiceNumber = REGEXFunctions.extractInvoiceNumber(ocr_string, "Invoice #\\s*(\\d)\\s*");
             if (vendorInvoiceNumber == null) {
                 vendorInvoiceNumber = REGEXFunctions.extractInvoiceNumber1(ocr_string);
             }
@@ -45,8 +45,12 @@ public class STOT {
         System.out.println("==============");
         System.out.println(poDateValue);
         System.out.println("==============");
-        if (poDateValue != null) {
+        if (poDateValue != null && poDateValue.contains(" ")) {
             String[] parts = poDateValue.split(" ");
+            poNumber = parts[0];
+            type = parts[1];
+        }else if (poDateValue != null && poDateValue.contains("/")) {
+            String[] parts = poDateValue.split("/");
             poNumber = parts[0];
             type = parts[1];
         }

@@ -1,0 +1,1313 @@
+[
+  {
+    "mentionText": "30.05.2024",
+    "pageAnchor": {
+      "pageRefs": [
+        {
+          "boundingPoly": {
+            "normalizedVertices": [
+              { "x": 0.7396972, "y": 0.16954194 },
+              { "x": 0.7783852, "y": 0.16954194 },
+              { "x": 0.7783852, "y": 0.17727543 },
+              { "x": 0.7396972, "y": 0.17727543 }
+            ]
+          }
+        }
+      ]
+    },
+    "confidence": 1,
+    "id": "0",
+    "textAnchor": {
+      "textSegments": [{ "startIndex": "1128", "endIndex": "1138" }]
+    },
+    "type": "Purchase_Order_Date",
+    "normalizedValue": {
+      "dateValue": { "month": 5, "year": 2024, "day": 30 },
+      "text": "2024-05-30"
+    }
+  },
+  {
+    "confidence": 0.85714287,
+    "id": "1",
+    "type": "Invoice_Line",
+    "properties": [
+      {
+        "mentionText": "446.52",
+        "pageAnchor": {
+          "pageRefs": [
+            {
+              "boundingPoly": {
+                "normalizedVertices": [
+                  { "x": 0.9066442, "y": 0.40333134 },
+                  { "x": 0.9310345, "y": 0.40333134 },
+                  { "x": 0.9310345, "y": 0.41046995 },
+                  { "x": 0.9066442, "y": 0.41046995 }
+                ]
+              }
+            }
+          ]
+        },
+        "confidence": 0.85714287,
+        "id": "2",
+        "textAnchor": {
+          "textSegments": [{ "startIndex": "2111", "endIndex": "2117" }]
+        },
+        "type": "Extended_Amount",
+        "normalizedValue": { "text": "446.52" }
+      },
+      {
+        "mentionText": "73069090",
+        "pageAnchor": {
+          "pageRefs": [
+            {
+              "boundingPoly": {
+                "normalizedVertices": [
+                  { "x": 0.29520607, "y": 0.4045211 },
+                  { "x": 0.33052987, "y": 0.4045211 },
+                  { "x": 0.33052987, "y": 0.41165972 },
+                  { "x": 0.29520607, "y": 0.41165972 }
+                ]
+              }
+            }
+          ]
+        },
+        "confidence": 0.85714287,
+        "id": "3",
+        "textAnchor": {
+          "textSegments": [{ "startIndex": "1693", "endIndex": "1701" }]
+        },
+        "type": "HSN_Code",
+        "normalizedValue": { "text": "73069090" }
+      },
+      {
+        "mentionText": "1438147",
+        "pageAnchor": {
+          "pageRefs": [
+            {
+              "boundingPoly": {
+                "normalizedVertices": [
+                  { "x": 0.10218671, "y": 0.4045211 },
+                  { "x": 0.13162321, "y": 0.4045211 },
+                  { "x": 0.13162321, "y": 0.4122546 },
+                  { "x": 0.10218671, "y": 0.4122546 }
+                ]
+              }
+            }
+          ]
+        },
+        "confidence": 0.85714287,
+        "id": "4",
+        "textAnchor": {
+          "textSegments": [{ "startIndex": "511", "endIndex": "518" }]
+        },
+        "type": "Item_Code"
+      },
+      {
+        "mentionText": "366.001",
+        "pageAnchor": {
+          "pageRefs": [
+            {
+              "boundingPoly": {
+                "normalizedVertices": [
+                  { "x": 0.5121951, "y": 0.40333134 },
+                  { "x": 0.539529, "y": 0.40333134 },
+                  { "x": 0.539529, "y": 0.41165972 },
+                  { "x": 0.5121951, "y": 0.41165972 }
+                ]
+              }
+            }
+          ]
+        },
+        "confidence": 0.85714287,
+        "id": "5",
+        "textAnchor": {
+          "textSegments": [{ "startIndex": "1748", "endIndex": "1755" }]
+        },
+        "type": "Order_Qty"
+      },
+      {
+        "mentionText": "1.22",
+        "pageAnchor": {
+          "pageRefs": [
+            {
+              "boundingPoly": {
+                "normalizedVertices": [
+                  { "x": 0.82506305, "y": 0.40333134 },
+                  { "x": 0.83936083, "y": 0.40333134 },
+                  { "x": 0.83936083, "y": 0.41106483 },
+                  { "x": 0.82506305, "y": 0.41106483 }
+                ]
+              }
+            }
+          ]
+        },
+        "confidence": 0.85714287,
+        "id": "6",
+        "textAnchor": {
+          "textSegments": [{ "startIndex": "2106", "endIndex": "2110" }]
+        },
+        "type": "Unit_Rate",
+        "normalizedValue": { "text": "1.22" }
+      }
+    ]
+  },
+  {
+    "confidence": 0.85714287,
+    "id": "7",
+    "type": "Invoice_Line",
+    "properties": [
+      {
+        "mentionText": "1,032.14",
+        "pageAnchor": {
+          "pageRefs": [
+            {
+              "boundingPoly": {
+                "normalizedVertices": [
+                  { "x": 0.90117747, "y": 0.5068412 },
+                  { "x": 0.931455, "y": 0.5068412 },
+                  { "x": 0.931455, "y": 0.5157644 },
+                  { "x": 0.90117747, "y": 0.5157644 }
+                ]
+              }
+            }
+          ]
+        },
+        "confidence": 0.85714287,
+        "id": "8",
+        "textAnchor": {
+          "textSegments": [{ "startIndex": "2157", "endIndex": "2165" }]
+        },
+        "type": "Extended_Amount",
+        "normalizedValue": { "text": "1032.14" }
+      },
+      {
+        "mentionText": "73069090",
+        "pageAnchor": {
+          "pageRefs": [
+            {
+              "boundingPoly": {
+                "normalizedVertices": [
+                  { "x": 0.2960471, "y": 0.50803095 },
+                  { "x": 0.33052987, "y": 0.50803095 },
+                  { "x": 0.33052987, "y": 0.5163593 },
+                  { "x": 0.2960471, "y": 0.5163593 }
+                ]
+              }
+            }
+          ]
+        },
+        "confidence": 0.85714287,
+        "id": "9",
+        "textAnchor": {
+          "textSegments": [{ "startIndex": "1769", "endIndex": "1777" }]
+        },
+        "type": "HSN_Code",
+        "normalizedValue": { "text": "73069090" }
+      },
+      {
+        "mentionText": "3501563",
+        "pageAnchor": {
+          "pageRefs": [
+            {
+              "boundingPoly": {
+                "normalizedVertices": [
+                  { "x": 0.102607235, "y": 0.5086258 },
+                  { "x": 0.13246426, "y": 0.5086258 },
+                  { "x": 0.13246426, "y": 0.5163593 },
+                  { "x": 0.102607235, "y": 0.5163593 }
+                ]
+              }
+            }
+          ]
+        },
+        "confidence": 0.85714287,
+        "id": "10",
+        "textAnchor": {
+          "textSegments": [{ "startIndex": "1796", "endIndex": "1803" }]
+        },
+        "type": "Item_Code"
+      },
+      {
+        "mentionText": "846.016",
+        "pageAnchor": {
+          "pageRefs": [
+            {
+              "boundingPoly": {
+                "normalizedVertices": [
+                  { "x": 0.5126156, "y": 0.50743604 },
+                  { "x": 0.54037005, "y": 0.50743604 },
+                  { "x": 0.54037005, "y": 0.5157644 },
+                  { "x": 0.5126156, "y": 0.5157644 }
+                ]
+              }
+            }
+          ]
+        },
+        "confidence": 0.85714287,
+        "id": "11",
+        "textAnchor": {
+          "textSegments": [{ "startIndex": "1788", "endIndex": "1795" }]
+        },
+        "type": "Order_Qty"
+      },
+      {
+        "mentionText": "1.22",
+        "pageAnchor": {
+          "pageRefs": [
+            {
+              "boundingPoly": {
+                "normalizedVertices": [
+                  { "x": 0.8254836, "y": 0.50743604 },
+                  { "x": 0.84020185, "y": 0.50743604 },
+                  { "x": 0.84020185, "y": 0.51457465 },
+                  { "x": 0.8254836, "y": 0.51457465 }
+                ]
+              }
+            }
+          ]
+        },
+        "confidence": 0.85714287,
+        "id": "12",
+        "textAnchor": {
+          "textSegments": [{ "startIndex": "2152", "endIndex": "2156" }]
+        },
+        "type": "Unit_Rate",
+        "normalizedValue": { "text": "1.22" }
+      }
+    ]
+  },
+  {
+    "mentionText": "9,00",
+    "pageAnchor": {
+      "pageRefs": [
+        {
+          "boundingPoly": {
+            "normalizedVertices": [
+              { "x": 0.7132044, "y": 0.4568709 },
+              { "x": 0.7283431, "y": 0.4568709 },
+              { "x": 0.7283431, "y": 0.4687686 },
+              { "x": 0.7132044, "y": 0.4687686 }
+            ]
+          }
+        }
+      ]
+    },
+    "confidence": 1,
+    "id": "13",
+    "textAnchor": {
+      "textSegments": [{ "startIndex": "1976", "endIndex": "1980" }]
+    },
+    "type": "CGST_Tax_Rate",
+    "normalizedValue": { "text": "9" }
+  },
+  {
+    "mentionText": "9.00",
+    "pageAnchor": {
+      "pageRefs": [
+        {
+          "boundingPoly": {
+            "normalizedVertices": [
+              { "x": 0.7136249, "y": 0.5609756 },
+              { "x": 0.7279226, "y": 0.5609756 },
+              { "x": 0.7279226, "y": 0.5722784 },
+              { "x": 0.7136249, "y": 0.5722784 }
+            ]
+          }
+        }
+      ]
+    },
+    "confidence": 1,
+    "id": "14",
+    "textAnchor": {
+      "textSegments": [{ "startIndex": "2060", "endIndex": "2064" }]
+    },
+    "type": "CGST_Tax_Rate",
+    "normalizedValue": { "text": "9" }
+  },
+  {
+    "mentionText": "40.19",
+    "pageAnchor": {
+      "pageRefs": [
+        {
+          "boundingPoly": {
+            "normalizedVertices": [
+              { "x": 0.91126996, "y": 0.4574658 },
+              { "x": 0.9301934, "y": 0.4574658 },
+              { "x": 0.9301934, "y": 0.4651993 },
+              { "x": 0.91126996, "y": 0.4651993 }
+            ]
+          }
+        }
+      ]
+    },
+    "confidence": 1,
+    "id": "15",
+    "textAnchor": {
+      "textSegments": [{ "startIndex": "2140", "endIndex": "2145" }]
+    },
+    "type": "CGST_Tax_Amount",
+    "normalizedValue": { "text": "40.19" }
+  },
+  {
+    "mentionText": "92.89",
+    "pageAnchor": {
+      "pageRefs": [
+        {
+          "boundingPoly": {
+            "normalizedVertices": [
+              { "x": 0.91211104, "y": 0.5603807 },
+              { "x": 0.931455, "y": 0.5603807 },
+              { "x": 0.931455, "y": 0.569304 },
+              { "x": 0.91211104, "y": 0.569304 }
+            ]
+          }
+        }
+      ]
+    },
+    "confidence": 1,
+    "id": "16",
+    "textAnchor": {
+      "textSegments": [{ "startIndex": "2190", "endIndex": "2195" }]
+    },
+    "type": "CGST_Tax_Amount",
+    "normalizedValue": { "text": "92.89" }
+  },
+  {
+    "mentionText": "9.00",
+    "pageAnchor": {
+      "pageRefs": [
+        {
+          "boundingPoly": {
+            "normalizedVertices": [
+              { "x": 0.7127839, "y": 0.47114813 },
+              { "x": 0.7279226, "y": 0.47114813 },
+              { "x": 0.7279226, "y": 0.48126116 },
+              { "x": 0.7127839, "y": 0.48126116 }
+            ]
+          }
+        }
+      ]
+    },
+    "confidence": 1,
+    "id": "17",
+    "textAnchor": {
+      "textSegments": [{ "startIndex": "1989", "endIndex": "1993" }]
+    },
+    "type": "SGST_Tax_Rate",
+    "normalizedValue": { "text": "9" }
+  },
+  {
+    "mentionText": "9.00",
+    "pageAnchor": {
+      "pageRefs": [
+        {
+          "boundingPoly": {
+            "normalizedVertices": [
+              { "x": 0.7127839, "y": 0.57525283 },
+              { "x": 0.72876364, "y": 0.57525283 },
+              { "x": 0.72876364, "y": 0.58536583 },
+              { "x": 0.7127839, "y": 0.58536583 }
+            ]
+          }
+        }
+      ]
+    },
+    "confidence": 1,
+    "id": "18",
+    "textAnchor": {
+      "textSegments": [{ "startIndex": "2074", "endIndex": "2078" }]
+    },
+    "type": "SGST_Tax_Rate",
+    "normalizedValue": { "text": "9" }
+  },
+  {
+    "mentionText": "130035",
+    "pageAnchor": {
+      "pageRefs": [
+        {
+          "boundingPoly": {
+            "normalizedVertices": [
+              { "x": 0.107232966, "y": 0.1558596 },
+              { "x": 0.1333053, "y": 0.1558596 },
+              { "x": 0.1333053, "y": 0.16537775 },
+              { "x": 0.107232966, "y": 0.16537775 }
+            ]
+          }
+        }
+      ]
+    },
+    "confidence": 0.5714286,
+    "id": "19",
+    "textAnchor": {
+      "textSegments": [{ "startIndex": "115", "endIndex": "121" }]
+    },
+    "type": "Vendor_Code",
+    "normalizedValue": { "text": "130035" }
+  },
+  {
+    "mentionText": "130035",
+    "pageAnchor": {
+      "pageRefs": [
+        {
+          "boundingPoly": {
+            "normalizedVertices": [
+              { "x": 0.38687974, "y": 0.15526472 },
+              { "x": 0.41295207, "y": 0.15526472 },
+              { "x": 0.41295207, "y": 0.16418798 },
+              { "x": 0.38687974, "y": 0.16418798 }
+            ]
+          }
+        }
+      ]
+    },
+    "confidence": 0.5714286,
+    "id": "20",
+    "textAnchor": {
+      "textSegments": [{ "startIndex": "1353", "endIndex": "1359" }]
+    },
+    "type": "Vendor_Code",
+    "normalizedValue": { "text": "130035" }
+  },
+  {
+    "mentionText": "130035",
+    "pageAnchor": {
+      "pageRefs": [
+        {
+          "boundingPoly": {
+            "normalizedVertices": [
+              { "x": 0.3881413, "y": 0.29208803 },
+              { "x": 0.41421363, "y": 0.29208803 },
+              { "x": 0.41421363, "y": 0.30160618 },
+              { "x": 0.3881413, "y": 0.30160618 }
+            ]
+          }
+        }
+      ]
+    },
+    "confidence": 0.5714286,
+    "id": "21",
+    "textAnchor": {
+      "textSegments": [{ "startIndex": "1510", "endIndex": "1516" }]
+    },
+    "type": "Vendor_Code",
+    "normalizedValue": { "text": "130035" }
+  },
+  {
+    "mentionText": "40.19",
+    "pageAnchor": {
+      "pageRefs": [
+        {
+          "boundingPoly": {
+            "normalizedVertices": [
+              { "x": 0.91126996, "y": 0.47174302 },
+              { "x": 0.9310345, "y": 0.47174302 },
+              { "x": 0.9310345, "y": 0.47888163 },
+              { "x": 0.91126996, "y": 0.47888163 }
+            ]
+          }
+        }
+      ]
+    },
+    "confidence": 1,
+    "id": "22",
+    "textAnchor": {
+      "textSegments": [{ "startIndex": "2146", "endIndex": "2151" }]
+    },
+    "type": "SGST_Tax_Amount",
+    "normalizedValue": { "text": "40.19" }
+  },
+  {
+    "mentionText": "92.89",
+    "pageAnchor": {
+      "pageRefs": [
+        {
+          "boundingPoly": {
+            "normalizedVertices": [
+              { "x": 0.91211104, "y": 0.57525283 },
+              { "x": 0.931455, "y": 0.57525283 },
+              { "x": 0.931455, "y": 0.58239144 },
+              { "x": 0.91211104, "y": 0.58239144 }
+            ]
+          }
+        }
+      ]
+    },
+    "confidence": 1,
+    "id": "23",
+    "textAnchor": {
+      "textSegments": [{ "startIndex": "2196", "endIndex": "2201" }]
+    },
+    "type": "SGST_Tax_Amount",
+    "normalizedValue": { "text": "92.89" }
+  },
+  {
+    "mentionText": "71491161",
+    "pageAnchor": {
+      "pageRefs": [
+        {
+          "boundingPoly": {
+            "normalizedVertices": [
+              { "x": 0.6555929, "y": 0.16835217 },
+              { "x": 0.6896552, "y": 0.16835217 },
+              { "x": 0.6896552, "y": 0.17787032 },
+              { "x": 0.6555929, "y": 0.17787032 }
+            ]
+          }
+        }
+      ]
+    },
+    "confidence": 1,
+    "id": "24",
+    "textAnchor": {
+      "textSegments": [{ "startIndex": "1096", "endIndex": "1104" }]
+    },
+    "type": "Purchase_Order_Number"
+  },
+  {
+    "mentionText": "1278009829",
+    "pageAnchor": {
+      "pageRefs": [
+        {
+          "boundingPoly": {
+            "normalizedVertices": [
+              { "x": 0.656434, "y": 0.15466984 },
+              { "x": 0.6997477, "y": 0.15466984 },
+              { "x": 0.6997477, "y": 0.16478287 },
+              { "x": 0.656434, "y": 0.16478287 }
+            ]
+          }
+        }
+      ]
+    },
+    "confidence": 1,
+    "id": "25",
+    "textAnchor": {
+      "textSegments": [{ "startIndex": "1083", "endIndex": "1093" }]
+    },
+    "type": "Vendor_Invoice_Number"
+  },
+  {
+    "mentionText": "446.52",
+    "pageAnchor": {
+      "pageRefs": [
+        {
+          "boundingPoly": {
+            "normalizedVertices": [
+              { "x": 0.90706474, "y": 0.44378346 },
+              { "x": 0.93061393, "y": 0.44378346 },
+              { "x": 0.93061393, "y": 0.45151696 },
+              { "x": 0.90706474, "y": 0.45151696 }
+            ]
+          }
+        }
+      ]
+    },
+    "confidence": 1,
+    "id": "26",
+    "textAnchor": {
+      "textSegments": [{ "startIndex": "2133", "endIndex": "2139" }]
+    },
+    "type": "Taxable_Amount",
+    "normalizedValue": { "text": "446.52" }
+  },
+  {
+    "mentionText": "1,032.14",
+    "pageAnchor": {
+      "pageRefs": [
+        {
+          "boundingPoly": {
+            "normalizedVertices": [
+              { "x": 0.90075696, "y": 0.54788816 },
+              { "x": 0.9318755, "y": 0.54788816 },
+              { "x": 0.9318755, "y": 0.5574063 },
+              { "x": 0.90075696, "y": 0.5574063 }
+            ]
+          }
+        }
+      ]
+    },
+    "confidence": 1,
+    "id": "27",
+    "textAnchor": {
+      "textSegments": [{ "startIndex": "2181", "endIndex": "2189" }]
+    },
+    "type": "Taxable_Amount",
+    "normalizedValue": { "text": "1032.14" }
+  },
+  {
+    "mentionText": "20.06.2024",
+    "pageAnchor": {
+      "pageRefs": [
+        {
+          "boundingPoly": {
+            "normalizedVertices": [
+              { "x": 0.74558455, "y": 0.15526472 },
+              { "x": 0.7842725, "y": 0.15526472 },
+              { "x": 0.7842725, "y": 0.1635931 },
+              { "x": 0.74558455, "y": 0.1635931 }
+            ]
+          }
+        }
+      ]
+    },
+    "confidence": 1,
+    "id": "28",
+    "textAnchor": {
+      "textSegments": [{ "startIndex": "1111", "endIndex": "1121" }]
+    },
+    "type": "Vendor_Invoice_Date",
+    "normalizedValue": {
+      "dateValue": { "month": 6, "year": 2024, "day": 20 },
+      "text": "2024-06-20"
+    }
+  },
+  {
+    "mentionText": "Rsb Transmissions (i) Ltd.",
+    "pageAnchor": {
+      "pageRefs": [
+        {
+          "boundingPoly": {
+            "normalizedVertices": [
+              { "x": 0.10765349, "y": 0.17013682 },
+              { "x": 0.19848612, "y": 0.17013682 },
+              { "x": 0.19848612, "y": 0.18024985 },
+              { "x": 0.10765349, "y": 0.18024985 }
+            ]
+          }
+        }
+      ]
+    },
+    "confidence": 0.5714286,
+    "id": "29",
+    "textAnchor": {
+      "textSegments": [{ "startIndex": "124", "endIndex": "150" }]
+    },
+    "type": "Vendor_Name"
+  },
+  {
+    "mentionText": "Rsb Transmissions (i) Ltd.",
+    "pageAnchor": {
+      "pageRefs": [
+        {
+          "boundingPoly": {
+            "normalizedVertices": [
+              { "x": 0.38772076, "y": 0.16954194 },
+              { "x": 0.4785534, "y": 0.16954194 },
+              { "x": 0.4785534, "y": 0.17906009 },
+              { "x": 0.38772076, "y": 0.17906009 }
+            ]
+          }
+        }
+      ]
+    },
+    "confidence": 0.5714286,
+    "id": "30",
+    "textAnchor": {
+      "textSegments": [{ "startIndex": "1362", "endIndex": "1388" }]
+    },
+    "type": "Vendor_Name"
+  },
+  {
+    "mentionText": "RSB TRANSMISSIONS (I) LTD.",
+    "pageAnchor": {
+      "pageRefs": [
+        {
+          "boundingPoly": {
+            "normalizedVertices": [
+              { "x": 0.38856182, "y": 0.30636525 },
+              { "x": 0.5016821, "y": 0.30636525 },
+              { "x": 0.5016821, "y": 0.31766805 },
+              { "x": 0.38856182, "y": 0.31766805 }
+            ]
+          }
+        }
+      ]
+    },
+    "confidence": 0.5714286,
+    "id": "31",
+    "textAnchor": {
+      "textSegments": [{ "startIndex": "1450", "endIndex": "1476" }]
+    },
+    "type": "Vendor_Name"
+  },
+  {
+    "mentionText": "20AABCR3925R1Z7",
+    "pageAnchor": {
+      "pageRefs": [
+        {
+          "boundingPoly": {
+            "normalizedVertices": [
+              { "x": 0.107232966, "y": 0.22367638 },
+              { "x": 0.17998318, "y": 0.22367638 },
+              { "x": 0.17998318, "y": 0.23378941 },
+              { "x": 0.107232966, "y": 0.23378941 }
+            ]
+          }
+        }
+      ]
+    },
+    "confidence": 0.5714286,
+    "id": "32",
+    "textAnchor": {
+      "textSegments": [{ "startIndex": "221", "endIndex": "236" }]
+    },
+    "type": "Vendor_GSTIN"
+  },
+  {
+    "mentionText": "20AABCR3925R1Z7",
+    "pageAnchor": {
+      "pageRefs": [
+        {
+          "boundingPoly": {
+            "normalizedVertices": [
+              { "x": 0.38772076, "y": 0.25163594 },
+              { "x": 0.46005046, "y": 0.25163594 },
+              { "x": 0.46005046, "y": 0.25996432 },
+              { "x": 0.38772076, "y": 0.25996432 }
+            ]
+          }
+        }
+      ]
+    },
+    "confidence": 0.5714286,
+    "id": "33",
+    "textAnchor": {
+      "textSegments": [{ "startIndex": "1479", "endIndex": "1494" }]
+    },
+    "type": "Vendor_GSTIN"
+  },
+  {
+    "mentionText": "20.06.2024",
+    "pageAnchor": {
+      "pageRefs": [
+        {
+          "page": "1",
+          "boundingPoly": {
+            "normalizedVertices": [
+              { "x": 0.74558455, "y": 0.15288518 },
+              { "x": 0.7842725, "y": 0.15288518 },
+              { "x": 0.7842725, "y": 0.16061868 },
+              { "x": 0.74558455, "y": 0.16061868 }
+            ]
+          }
+        }
+      ]
+    },
+    "confidence": 1,
+    "id": "34",
+    "textAnchor": {
+      "textSegments": [{ "startIndex": "4011", "endIndex": "4021" }]
+    },
+    "type": "Vendor_Invoice_Date",
+    "normalizedValue": {
+      "dateValue": { "month": 6, "year": 2024, "day": 20 },
+      "text": "2024-06-20"
+    }
+  },
+  {
+    "mentionText": "133.08",
+    "pageAnchor": {
+      "pageRefs": [
+        {
+          "page": "1",
+          "boundingPoly": {
+            "normalizedVertices": [
+              { "x": 0.29857022, "y": 0.41344437 },
+              { "x": 0.3221194, "y": 0.41344437 },
+              { "x": 0.3221194, "y": 0.42474717 },
+              { "x": 0.29857022, "y": 0.42474717 }
+            ]
+          }
+        }
+      ]
+    },
+    "confidence": 1,
+    "id": "35",
+    "textAnchor": {
+      "textSegments": [{ "startIndex": "4371", "endIndex": "4377" }]
+    },
+    "type": "SGST_Tax_Amount",
+    "normalizedValue": { "text": "133.08" }
+  },
+  {
+    "mentionText": "1278009829",
+    "pageAnchor": {
+      "pageRefs": [
+        {
+          "page": "1",
+          "boundingPoly": {
+            "normalizedVertices": [
+              { "x": 0.6551724, "y": 0.15110053 },
+              { "x": 0.69848615, "y": 0.15110053 },
+              { "x": 0.69848615, "y": 0.16180845 },
+              { "x": 0.6551724, "y": 0.16180845 }
+            ]
+          }
+        }
+      ]
+    },
+    "confidence": 1,
+    "id": "36",
+    "textAnchor": {
+      "textSegments": [{ "startIndex": "3964", "endIndex": "3974" }]
+    },
+    "type": "Purchase_Order_Number"
+  },
+  {
+    "mentionText": "133.08",
+    "pageAnchor": {
+      "pageRefs": [
+        {
+          "page": "1",
+          "boundingPoly": {
+            "normalizedVertices": [
+              { "x": 0.29857022, "y": 0.38607973 },
+              { "x": 0.3221194, "y": 0.38607973 },
+              { "x": 0.3221194, "y": 0.39500296 },
+              { "x": 0.29857022, "y": 0.39500296 }
+            ]
+          }
+        }
+      ]
+    },
+    "confidence": 1,
+    "id": "37",
+    "textAnchor": {
+      "textSegments": [{ "startIndex": "4293", "endIndex": "4299" }]
+    },
+    "type": "CGST_Tax_Amount",
+    "normalizedValue": { "text": "133.08" }
+  },
+  {
+    "mentionText": "20AAACT2803M2ZO",
+    "pageAnchor": {
+      "pageRefs": [
+        {
+          "page": "1",
+          "boundingPoly": {
+            "normalizedVertices": [
+              { "x": 0.07190917, "y": 0.057108864 },
+              { "x": 0.14718251, "y": 0.057108864 },
+              { "x": 0.14718251, "y": 0.067221895 },
+              { "x": 0.07190917, "y": 0.067221895 }
+            ]
+          }
+        }
+      ]
+    },
+    "confidence": 0.75,
+    "id": "38",
+    "textAnchor": {
+      "textSegments": [{ "startIndex": "2707", "endIndex": "2722" }]
+    },
+    "type": "Vendor_GSTIN"
+  },
+  {
+    "mentionText": "9.00 %",
+    "pageAnchor": {
+      "pageRefs": [
+        {
+          "page": "1",
+          "boundingPoly": {
+            "normalizedVertices": [
+              { "x": 0.3351556, "y": 0.38607973 },
+              { "x": 0.3624895, "y": 0.38607973 },
+              { "x": 0.3624895, "y": 0.39500296 },
+              { "x": 0.3351556, "y": 0.39500296 }
+            ]
+          }
+        }
+      ]
+    },
+    "confidence": 0.5,
+    "id": "39",
+    "textAnchor": {
+      "textSegments": [{ "startIndex": "4302", "endIndex": "4308" }]
+    },
+    "type": "CGST_Tax_Rate",
+    "normalizedValue": { "text": "9" }
+  },
+  {
+    "mentionText": "1,744.82",
+    "pageAnchor": {
+      "pageRefs": [
+        {
+          "page": "1",
+          "boundingPoly": {
+            "normalizedVertices": [
+              { "x": 0.8999159, "y": 0.48602024 },
+              { "x": 0.9297729, "y": 0.48602024 },
+              { "x": 0.9297729, "y": 0.49434862 },
+              { "x": 0.8999159, "y": 0.49434862 }
+            ]
+          }
+        }
+      ]
+    },
+    "confidence": 1,
+    "id": "40",
+    "textAnchor": {
+      "textSegments": [{ "startIndex": "4624", "endIndex": "4632" }]
+    },
+    "type": "Total_Invoice_Amount",
+    "normalizedValue": { "text": "1744.82" }
+  },
+  {
+    "mentionText": "9.00 %",
+    "pageAnchor": {
+      "pageRefs": [
+        {
+          "page": "1",
+          "boundingPoly": {
+            "normalizedVertices": [
+              { "x": 0.33557612, "y": 0.41344437 },
+              { "x": 0.3624895, "y": 0.41344437 },
+              { "x": 0.3624895, "y": 0.42415228 },
+              { "x": 0.33557612, "y": 0.42415228 }
+            ]
+          }
+        }
+      ]
+    },
+    "confidence": 0.5,
+    "id": "41",
+    "textAnchor": {
+      "textSegments": [{ "startIndex": "4379", "endIndex": "4385" }]
+    },
+    "type": "SGST_Tax_Rate",
+    "normalizedValue": { "text": "9" }
+  },
+  {
+    "mentionText": "71491161",
+    "pageAnchor": {
+      "pageRefs": [
+        {
+          "page": "1",
+          "boundingPoly": {
+            "normalizedVertices": [
+              { "x": 0.6551724, "y": 0.16597264 },
+              { "x": 0.6892347, "y": 0.16597264 },
+              { "x": 0.6892347, "y": 0.17430101 },
+              { "x": 0.6551724, "y": 0.17430101 }
+            ]
+          }
+        }
+      ]
+    },
+    "confidence": 1,
+    "id": "42",
+    "textAnchor": {
+      "textSegments": [{ "startIndex": "3977", "endIndex": "3985" }]
+    },
+    "type": "Vendor_Invoice_Number"
+  },
+  {
+    "mentionText": "TATA STEEL LIMITED",
+    "pageAnchor": {
+      "pageRefs": [
+        {
+          "page": "1",
+          "boundingPoly": {
+            "normalizedVertices": [
+              { "x": 0.48359966, "y": 0.026174895 },
+              { "x": 0.60092515, "y": 0.026174895 },
+              { "x": 0.60092515, "y": 0.038072575 },
+              { "x": 0.48359966, "y": 0.038072575 }
+            ]
+          }
+        }
+      ]
+    },
+    "confidence": 0.75,
+    "id": "43",
+    "textAnchor": {
+      "textSegments": [{ "startIndex": "2728", "endIndex": "2746" }]
+    },
+    "type": "Vendor_Name"
+  },
+  {
+    "mentionText": "130035",
+    "pageAnchor": {
+      "pageRefs": [
+        {
+          "page": "1",
+          "boundingPoly": {
+            "normalizedVertices": [
+              { "x": 0.1059714, "y": 0.1522903 },
+              { "x": 0.13204373, "y": 0.1522903 },
+              { "x": 0.13204373, "y": 0.16061868 },
+              { "x": 0.1059714, "y": 0.16061868 }
+            ]
+          }
+        }
+      ]
+    },
+    "confidence": 0.25,
+    "id": "44",
+    "textAnchor": {
+      "textSegments": [{ "startIndex": "3137", "endIndex": "3143" }]
+    },
+    "type": "Vendor_Code",
+    "normalizedValue": { "text": "130035" }
+  },
+  {
+    "mentionText": "-2,36,442.03",
+    "pageAnchor": {
+      "pageRefs": [
+        {
+          "page": "2",
+          "boundingPoly": {
+            "normalizedVertices": [
+              { "x": 0.7619849, "y": 0.39559785 },
+              { "x": 0.83010936, "y": 0.39559785 },
+              { "x": 0.83010936, "y": 0.41046995 },
+              { "x": 0.7619849, "y": 0.41046995 }
+            ]
+          }
+        }
+      ]
+    },
+    "confidence": 0.5,
+    "id": "45",
+    "textAnchor": {
+      "textSegments": [{ "startIndex": "6745", "endIndex": "6757" }]
+    },
+    "type": "Total_Invoice_Amount",
+    "normalizedValue": { "text": "-236442.03" }
+  },
+  {
+    "mentionText": "26/06/24",
+    "pageAnchor": {
+      "pageRefs": [
+        {
+          "page": "2",
+          "boundingPoly": {
+            "normalizedVertices": [
+              { "x": 0.5462574, "y": 0.40392622 },
+              { "x": 0.61354077, "y": 0.40392622 },
+              { "x": 0.61354077, "y": 0.48423558 },
+              { "x": 0.5462574, "y": 0.48423558 }
+            ]
+          }
+        }
+      ]
+    },
+    "confidence": 0.33333334,
+    "id": "46",
+    "textAnchor": {
+      "textSegments": [{ "startIndex": "6758", "endIndex": "6766" }]
+    },
+    "type": "Vendor_Invoice_Date",
+    "normalizedValue": {
+      "dateValue": { "month": 6, "year": 2024, "day": 26 },
+      "text": "2024-06-26"
+    }
+  },
+  {
+    "mentionText": "26/06/24",
+    "pageAnchor": {
+      "pageRefs": [
+        {
+          "page": "2",
+          "boundingPoly": {
+            "normalizedVertices": [
+              { "x": 0.55424726, "y": 0.9066032 },
+              { "x": 0.61101764, "y": 0.9066032 },
+              { "x": 0.61101764, "y": 0.9827484 },
+              { "x": 0.55424726, "y": 0.9827484 }
+            ]
+          }
+        }
+      ]
+    },
+    "confidence": 0.33333334,
+    "id": "47",
+    "textAnchor": {
+      "textSegments": [{ "startIndex": "7846", "endIndex": "7854" }]
+    },
+    "type": "Vendor_Invoice_Date",
+    "normalizedValue": {
+      "dateValue": { "month": 6, "year": 2024, "day": 26 },
+      "text": "2024-06-26"
+    }
+  },
+  {
+    "confidence": 0.6666667,
+    "id": "48",
+    "type": "Invoice_Line",
+    "properties": [
+      {
+        "mentionText": "-68,664.93",
+        "pageAnchor": {
+          "pageRefs": [
+            {
+              "page": "2",
+              "boundingPoly": {
+                "normalizedVertices": [
+                  { "x": 0.76534903, "y": 0.16478287 },
+                  { "x": 0.8229605, "y": 0.16478287 },
+                  { "x": 0.8229605, "y": 0.1784652 },
+                  { "x": 0.76534903, "y": 0.1784652 }
+                ]
+              }
+            }
+          ]
+        },
+        "confidence": 0.6666667,
+        "id": "49",
+        "textAnchor": {
+          "textSegments": [{ "startIndex": "6066", "endIndex": "6076" }]
+        },
+        "type": "Extended_Amount",
+        "normalizedValue": { "text": "-68664.93" }
+      },
+      {
+        "mentionText": "11016050087P",
+        "pageAnchor": {
+          "pageRefs": [
+            {
+              "page": "2",
+              "boundingPoly": {
+                "normalizedVertices": [
+                  { "x": 0.18502943, "y": 0.16835217 },
+                  { "x": 0.26366696, "y": 0.16835217 },
+                  { "x": 0.26366696, "y": 0.1820345 },
+                  { "x": 0.18502943, "y": 0.1820345 }
+                ]
+              }
+            }
+          ]
+        },
+        "confidence": 0.6666667,
+        "id": "50",
+        "textAnchor": {
+          "textSegments": [{ "startIndex": "5927", "endIndex": "5939" }]
+        },
+        "type": "Item_Code"
+      },
+      {
+        "mentionText": "4082.34",
+        "pageAnchor": {
+          "pageRefs": [
+            {
+              "page": "2",
+              "boundingPoly": {
+                "normalizedVertices": [
+                  { "x": 0.6799832, "y": 0.16537775 },
+                  { "x": 0.72287637, "y": 0.16537775 },
+                  { "x": 0.72287637, "y": 0.17787032 },
+                  { "x": 0.6799832, "y": 0.17787032 }
+                ]
+              }
+            }
+          ]
+        },
+        "confidence": 0.6666667,
+        "id": "51",
+        "textAnchor": {
+          "textSegments": [{ "startIndex": "6047", "endIndex": "6054" }]
+        },
+        "type": "Order_Qty",
+        "normalizedValue": { "text": "4082.34" }
+      },
+      {
+        "mentionText": "835.33",
+        "pageAnchor": {
+          "pageRefs": [
+            {
+              "page": "2",
+              "boundingPoly": {
+                "normalizedVertices": [
+                  { "x": 0.55382675, "y": 0.16656752 },
+                  { "x": 0.58999157, "y": 0.16656752 },
+                  { "x": 0.58999157, "y": 0.17787032 },
+                  { "x": 0.55382675, "y": 0.17787032 }
+                ]
+              }
+            }
+          ]
+        },
+        "confidence": 0.6666667,
+        "id": "52",
+        "textAnchor": {
+          "textSegments": [{ "startIndex": "6033", "endIndex": "6039" }]
+        },
+        "type": "Unit_Rate",
+        "normalizedValue": { "text": "835.33" }
+      }
+    ]
+  },
+  {
+    "mentionText": "TATA STEEL\nLIMITED (TUBE\nDIV.)",
+    "pageAnchor": {
+      "pageRefs": [
+        {
+          "page": "2",
+          "boundingPoly": {
+            "normalizedVertices": [
+              { "x": 0.095458366, "y": 0.2456871 },
+              { "x": 0.17115223, "y": 0.2456871 },
+              { "x": 0.17115223, "y": 0.31350386 },
+              { "x": 0.095458366, "y": 0.31350386 }
+            ]
+          }
+        }
+      ]
+    },
+    "confidence": 0.5,
+    "id": "53",
+    "textAnchor": {
+      "textSegments": [{ "startIndex": "6240", "endIndex": "6270" }]
+    },
+    "type": "Vendor_Name"
+  },
+  {
+    "mentionText": "06/24000040",
+    "pageAnchor": {
+      "pageRefs": [
+        {
+          "page": "2",
+          "boundingPoly": {
+            "normalizedVertices": [
+              { "x": 0.20269133, "y": 0.8732897 },
+              { "x": 0.29436502, "y": 0.8732897 },
+              { "x": 0.29436502, "y": 0.91909575 },
+              { "x": 0.20269133, "y": 0.91909575 }
+            ]
+          }
+        }
+      ]
+    },
+    "confidence": 0.33333334,
+    "id": "54",
+    "textAnchor": {
+      "textSegments": [{ "startIndex": "7717", "endIndex": "7728" }]
+    },
+    "type": "Purchase_Order_Number"
+  },
+  {
+    "mentionText": "40031228",
+    "pageAnchor": {
+      "pageRefs": [
+        {
+          "page": "2",
+          "boundingPoly": {
+            "normalizedVertices": [
+              { "x": 0.027333895, "y": 0.27364665 },
+              { "x": 0.079478554, "y": 0.27364665 },
+              { "x": 0.079478554, "y": 0.28673407 },
+              { "x": 0.027333895, "y": 0.28673407 }
+            ]
+          }
+        }
+      ]
+    },
+    "confidence": 0.33333334,
+    "id": "55",
+    "textAnchor": {
+      "textSegments": [{ "startIndex": "6231", "endIndex": "6239" }]
+    },
+    "type": "Vendor_Code",
+    "normalizedValue": { "text": "40031228" }
+  }
+]

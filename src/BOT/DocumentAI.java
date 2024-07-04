@@ -93,6 +93,9 @@ public class DocumentAI {
                 else if(labels.getString("type").equals("Taxable_Amount")){
                     gate_entry_payload.put("taxable_value", labels.getString("mentionText").replaceAll("[^0-9.]", ""));
                 }
+                else if(labels.getString("type").equals("irn_number_or_invoice_reference_number")){
+                    gate_entry_payload.put("irn_number",labels.getString("irn_number_or_invoice_reference_number"));
+                }
                 else if(labels.getString("type").equals("Total_Invoice_Amount")){
                     gate_entry_payload.put("amount",labels.getString("mentionText").replaceAll("[^0-9.]", ""));
                 }
