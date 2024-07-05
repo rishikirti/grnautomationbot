@@ -136,6 +136,21 @@ public class REGEXFunctions {
         return value;
     }
 
+    public static String extractInvoiceNumber1(String text) {
+        // Regular expression to extract the invoice number
+        String pattern = "RI Invoice#\\s*\\[Consignor/Consignee Information\\]\\s*(\\d+)";
+        // Compile the pattern
+        Pattern r = Pattern.compile(pattern);
+
+        // Create a matcher object
+        Matcher m = r.matcher(text);
+        if (m.find()) {
+            return m.group(1);
+        } else {
+            return null;
+        }
+    }
+
     public static String extractCustomerPODateValue(String ocr_scan) {
         String poDateValue = null;
 
@@ -163,6 +178,32 @@ public class REGEXFunctions {
 
         return poNumber;
     }
+
+    // public static String extractCustomerPONumber(String ocr_scan) {
+    //     String[] patterns = {
+    //         "\\b(\\d{8} OT)\\b",
+    //         // "Code:?\\s*(\\d+)" 
+    //     };
+
+    //     String poNumber = null;
+
+    //     for (String rsbBUPattern : patterns) {
+    //         // Pattern for extracting an 8-digit numeric value followed by "OT" with a space
+    //         Pattern pattern = Pattern.compile(rsbBUPattern);
+    //         Matcher matcher = pattern.matcher(ocr_scan);
+            
+    //         if (matcher.find()) {
+    //             poNumber = matcher.group(1);
+    //             if (poNumber !=null) {
+    //                 break;
+    //             }
+    //         }
+           
+    
+    //     }
+    //     return poNumber;
+    // }
+
     public static String extractIRNUsingRegex(String input) {
         String regex = "IRN Number:\\s*([0-9a-f]+)";
         Pattern pattern = Pattern.compile(regex);
@@ -174,6 +215,7 @@ public class REGEXFunctions {
             return "";
         }
     }
+
     public static String extractEwayUsingRegex(String input) {
         String regex = "E-Way Bill No:\\s*([A-Z0-9]+)";
         Pattern pattern = Pattern.compile(regex);

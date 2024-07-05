@@ -18,15 +18,21 @@ public class STOT {
     public static String processSTOT(JSONObject ShipTo_Object, JSONObject Supplier_Object, String file_name,
             String ocr_string) throws Exception {
         String GateNumber = null;
-        String vendorInvoiceNumber = REGEXFunctions.extractInvoiceNumber(ocr_string, "\\b23\\d{6}(?!\\s*OT)\\b");
-
+        String vendorInvoiceNumber = REGEXFunctions.extractInvoiceNumber(ocr_string, "\\b24\\d{8}(?!\\s*OT)\\b");
+        
         if (vendorInvoiceNumber == null) {
             // vendorInvoiceNumber = REGEXFunctions.extractInvoiceNumber(ocr_string,//
             // "Invoice #\\s*(\\d+)");
-            vendorInvoiceNumber = REGEXFunctions.extractInvoiceNumber(ocr_string, "Invoice #\\s*(\\d+)\\s*");
+            vendorInvoiceNumber = REGEXFunctions.extractInvoiceNumber(ocr_string, "Invoice #\\s*(\\d{8})\\s*");
+            if (vendorInvoiceNumber == null) {
+                vendorInvoiceNumber = REGEXFunctions.extractInvoiceNumber1(ocr_string);
+            }
             vendorInvoiceNumber = vendorInvoiceNumber.replace("Invoice # ", "").replaceAll("\"|\n", "").replace(" ","");
             vendorInvoiceNumber = vendorInvoiceNumber.replaceAll("[^\\d]", "");
         }
+        
+       
+        
         System.out.println("==" + vendorInvoiceNumber.replaceAll("Invoice#", "") + "==");
 
         String poDateValue = REGEXFunctions.extractCustomerPODateValue(ocr_string);
@@ -39,8 +45,12 @@ public class STOT {
         System.out.println("==============");
         System.out.println(poDateValue);
         System.out.println("==============");
-        if (poDateValue != null) {
+        if (poDateValue != null && poDateValue.contains(" ")) {
             String[] parts = poDateValue.split(" ");
+            poNumber = parts[0];
+            type = parts[1];
+        }else if (poDateValue != null && poDateValue.contains("/")) {
+            String[] parts = poDateValue.split("/");
             poNumber = parts[0];
             type = parts[1];
         }
@@ -142,7 +152,8 @@ public class STOT {
                 }
 
             } else {
-                System.out.println("Invoice Number Not Found in OCR Scan ");
+                System.out.println("Invoice Number Or PO Number Not Found in OCR Scan");
+                return "Error: Invoice Number Or PO Number Not Found in OCR Scan";
             }
 
         }
