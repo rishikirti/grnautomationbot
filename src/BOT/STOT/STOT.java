@@ -18,12 +18,12 @@ public class STOT {
     public static String processSTOT(JSONObject ShipTo_Object, JSONObject Supplier_Object, String file_name,
             String ocr_string) throws Exception {
         String GateNumber = null;
-        String vendorInvoiceNumber = REGEXFunctions.extractInvoiceNumber(ocr_string, "\\b23\\d{6}(?!\\s*OT)\\b");
+        String vendorInvoiceNumber = REGEXFunctions.extractInvoiceNumber(ocr_string, "\\b24\\d{8}(?!\\s*OT)\\b");
         
         if (vendorInvoiceNumber == null) {
             // vendorInvoiceNumber = REGEXFunctions.extractInvoiceNumber(ocr_string,//
             // "Invoice #\\s*(\\d+)");
-            vendorInvoiceNumber = REGEXFunctions.extractInvoiceNumber(ocr_string, "Invoice #\\s*(\\d)\\s*");
+            vendorInvoiceNumber = REGEXFunctions.extractInvoiceNumber(ocr_string, "Invoice #\\s*(\\d{8})\\s*");
             if (vendorInvoiceNumber == null) {
                 vendorInvoiceNumber = REGEXFunctions.extractInvoiceNumber1(ocr_string);
             }
