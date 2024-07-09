@@ -377,22 +377,5 @@ public class VertexAIDocument {
                 "  ]\n" +
                 "}";
     }
-    
-    
 
-    public static void deleteDirectory(Path directory) throws IOException {
-        Files.walk(directory)
-             .sorted((a, b) -> b.compareTo(a)) // Reverse order for subdirectories first
-             .forEach(path -> {
-                 try {
-                     Files.delete(path);
-                 } catch (NoSuchFileException e) {
-                     // Handle the case where the file has already been deleted
-                 } catch (DirectoryNotEmptyException e) {
-                     // Handle the case where the directory is not empty
-                 } catch (IOException e) {
-                     e.printStackTrace();
-                 }
-             });
-    }
 }

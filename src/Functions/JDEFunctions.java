@@ -62,6 +62,8 @@ public class JDEFunctions {
                 JSONObject json = new JSONObject(vertexResponse.replace("```json", "").replace("```", ""));       
                 String appayload = json.getJSONArray("candidates").getJSONObject(0).getJSONObject("content").getJSONArray("parts").getJSONObject(0).getString("text");
                 JSONObject vertex_payload = new JSONObject(appayload);
+
+                
                 System.out.println("GSTIN found with vertex : "+vertex_payload.getString("supplier_tax_id"));
                 if (!vertex_payload.getString("supplier_tax_id").contains("AABCR3925R")) {
                     GSTIN = vertex_payload.getString("supplier_tax_id");
