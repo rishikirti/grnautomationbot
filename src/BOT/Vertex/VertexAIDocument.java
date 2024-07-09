@@ -1,10 +1,6 @@
 package BOT.Vertex;
-import java.awt.Graphics2D;
-import java.awt.image.BufferedImage;
 import java.io.BufferedReader;
-import java.io.ByteArrayOutputStream;
 import java.io.DataOutputStream;
-import java.io.File;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
@@ -18,14 +14,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Base64;
 
-import javax.imageio.ImageIO;
 
-
-import org.apache.pdfbox.pdmodel.PDDocument;
-import org.apache.pdfbox.pdmodel.PDPage;
-import org.apache.pdfbox.rendering.ImageType;
-import org.apache.pdfbox.rendering.PDFRenderer;
-import org.apache.pdfbox.tools.imageio.ImageIOUtil;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.json.JSONTokener;
@@ -35,124 +24,76 @@ import Config.ConfigurationManager;
 
 import Functions.OtherFunctions;
 
-public class VertexAI {
+public class VertexAIDocument {
 
     public static JSONObject readJsonFile(String filePath) throws IOException {
-        // Read the contents of the JSON file into a string
         String jsonContent = new String(Files.readAllBytes(Paths.get(filePath)));
-
-        // Parse the string into a JSONObject
         JSONObject jsonObject = new JSONObject(jsonContent);
-
-        // Return the parsed JSONObject
         return jsonObject;
     }
 
 
-
     // public static void main(String[] args) throws IOException{
 
-    //     String filePath = "C:\\Users\\shubham.nagar\\Desktop\\Workspace\\RSB\\grnautomationbot\\visionPayload.json";
+    //     String filePath = "C:\\Users\\shubham.nagar\\Desktop\\Workspace\\RSB\\grnautomationbot\\vision.json";
     //     JSONObject jsonObject = readJsonFile(filePath);
 
-    //     sendToVertexAI(jsonObject,"C:\\Users\\shubham.nagar\\Desktop\\Workspace\\RSB\\grnautomationbot\\invoices\\b317c397-df10-4600-8085-752fb3c10543.pdf");
+    //     String filePath1 = "C:\\Users\\shubham.nagar\\Desktop\\Workspace\\RSB\\grnautomationbot\\vertex.json";
+    //     JSONObject jsonObject1 = readJsonFile(filePath1);
+
+    //     sendToVertexAI(jsonObject,"C:\\Users\\shubham.nagar\\Desktop\\Workspace\\RSB\\grnautomationbot\\invoices\\Processed\\06-Jul-2024\\IG12010-23024821.pdf",jsonObject1.toString());
     // }
 
-    public static JSONObject sendToVertexAI(JSONObject vision_payload,String pdf_file_name){
-        // try (FileWriter file = new FileWriter("before.json")) {
-        //     file.write(vision_payload.toString());
-        //     System.out.println("Successfully wrote JSON object to file.");
-        // } catch (IOException e) {
-        //     e.printStackTrace();
-        // }
-        
-       String outputPath = pdf_file_name.replace(".pdf", "\\");
-       System.out.println(outputPath);
-       
-        // Create a File object representing the directory
-       File directory = new File(outputPath);
-       
-        // Check if the directory already exists
-        if (!directory.exists()) {
-            // Create the directory
-            boolean created = directory.mkdir();
-            
-            if (created) {
-                System.out.println("Directory created successfully.");
-                try {
-                    PDDocument document = PDDocument.load(new File(pdf_file_name));
-                    PDPage pd;
-                    PDFRenderer pdfRenderer = new PDFRenderer(document);
-                
-                    for (int page = 0; page < document.getNumberOfPages(); ++page) {
-                    // for (int page = 0; page <1; page++) {
-                        pd = document.getPage(page);
-                        BufferedImage bim = pdfRenderer.renderImageWithDPI(page, 300, ImageType.RGB);
-                
-                        // Scale the image while maintaining aspect ratio
-                        int maxSizeBytes = 4 * 1024 * 1024; // 4MB
-                        double scaleFactor = Math.sqrt((double) maxSizeBytes / (bim.getWidth() * bim.getHeight()));
-                        int newWidth = (int) (bim.getWidth() * scaleFactor);
-                        int newHeight = (int) (bim.getHeight() * scaleFactor);
-                        BufferedImage resizedImage = new BufferedImage(newWidth, newHeight, bim.getType());
-                        Graphics2D g = resizedImage.createGraphics();
-                        g.drawImage(bim, 0, 0, newWidth, newHeight, null);
-                        g.dispose();
-                
-                        ByteArrayOutputStream baos = new ByteArrayOutputStream();
-                        ImageIO.write(resizedImage, "jpg", baos);
-                
-                        if (baos.size() > maxSizeBytes) {
-                            System.out.println("Image size exceeds 4MB. Skipping...");
-                            continue;
-                        }
-                
-                        ImageIOUtil.writeImage(resizedImage, outputPath + (page+1) + ".jpg", 300);
-                    }
-                
-                    System.out.println("PDF Converted");
-                    document.close();
+    public static JSONObject sendToVertexAI(JSONObject vision_payload,String pdf_file_name,String vertexResponse) throws IOException{
 
-                    String vertex_response = VertexAIPostRequest(outputPath+"\\1.jpg");
+                    String vertex_response = "";
+                    if (vertexResponse.equals("")) {
+                        vertex_response = VertexAIPostRequest(pdf_file_name);
+                        vertex_response = vertex_response.replace("\\\"null\\\"", "\\\"\\\"").replace("null", "\\\"\\\"");
+                    }else{
+                        vertex_response = vertexResponse;
+                    }
+                    
                     JSONObject json = new JSONObject(vertex_response.replace("```json", "").replace("```", ""));       
                     String appayload = json.getJSONArray("candidates").getJSONObject(0).getJSONObject("content").getJSONArray("parts").getJSONObject(0).getString("text");
+                    // String appayload = json.getJSONArray("candidates").getJSONObject(0).getJSONObject("content").getJSONArray("parts").getJSONObject(0).getString("text");
                     JSONObject vertex_payload = new JSONObject(appayload);
                     System.out.println(vertex_payload);
                   
                     if (Integer.parseInt(vision_payload.getString("vendor_code"))==40005459) {
-                        System.out.println(vertex_payload.getString("Fetch_Invoice_No._or_invoice_number_Not _Reference_Number"));
-                        if (vertex_payload.getString("Fetch_Invoice_No._or_invoice_number_Not _Reference_Number").indexOf("/")==4) {
-                                vision_payload.put("invoice_number", vertex_payload.getString("Fetch_Invoice_No._or_invoice_number_Not _Reference_Number"));
+                        System.out.println(vertex_payload.getString("Fetch_Invoice_No_or_invoice_number_or_bill_No_Not_Reference_Number"));
+                        if (vertex_payload.getString("Fetch_Invoice_No_or_invoice_number_or_bill_No_Not_Reference_Number").indexOf("/")==4) {
+                                vision_payload.put("invoice_number", vertex_payload.getString("Fetch_Invoice_No_or_invoice_number_or_bill_No_Not_Reference_Number").replaceAll("[^a-zA-Z0-9-/]", ""));
                         }
                     }else{
-                        vision_payload.put("invoice_number", vertex_payload.getString("Fetch_Invoice_No._or_invoice_number_Not _Reference_Number").replace(" ", ""));
-                        // vision_payload.put("invoice_number", vertex_payload.getString("Fetch_Invoice_No._or_invoice_number_Not _Reference_Number").replace("INVOICE NO. ", ""));
+                        vision_payload.put("invoice_number", vertex_payload.getString("Fetch_Invoice_No_or_invoice_number_or_bill_No_Not_Reference_Number").replaceAll("[^a-zA-Z0-9-/]", ""));
                     }
                     
                     vision_payload.put("invoice_date", OtherFunctions.getDateFormatted(vertex_payload.getString("invoice_date")));
                     
-                    if (vertex_payload.get("igst_percentage").equals(null) && vertex_payload.get("igst_amount").equals(null)) {                        
+                    JSONObject vat = vertex_payload.getJSONObject("vat");
+                    if (vat.get("igst_rate").equals(null) && vat.get("igst_amount").equals(null)) {                        
                         vertex_payload.put("igst_percentage", "");
                         vertex_payload.put("igst_amount", "");
                     }   
                     
                    
-                    if (vertex_payload.get("igst_percentage").getClass().getName().equals("java.lang.String") && vertex_payload.get("igst_amount").getClass().getName().equals("java.lang.String")) {
-                        if (vertex_payload.getString("igst_percentage").equals("") && vertex_payload.getString("igst_amount").equals("")) {
-                            vision_payload.put("sgst_percentage", vertex_payload.get("sgst_percentage"));
-                            if (!vertex_payload.get("sgst_amount").equals(null)) {
-                                vision_payload.put("sgst_amount", vertex_payload.getString("sgst_amount").replaceAll("[^\\d.]", ""));
+                    if (vat.get("igst_rate").getClass().getName().equals("java.lang.String") && vat.get("igst_amount").getClass().getName().equals("java.lang.String")) {
+                        if (vat.getString("igst_rate").equals("") && vat.getString("igst_amount").equals("")) {
+                            vision_payload.put("sgst_percentage", vat.get("sgst_rate"));
+                            if (!vat.get("sgst_amount").equals(null)) {
+                                vision_payload.put("sgst_amount", vat.getString("sgst_amount").replaceAll("[^\\d.]", ""));
                             }
-                            vision_payload.put("cgst_percentage", vertex_payload.get("cgst_percentage"));
-                            if (!vertex_payload.get("cgst_amount").equals(null)) {
-                                vision_payload.put("cgst_amount", vertex_payload.getString("cgst_amount").replaceAll("[^\\d.]", ""));
+                            vision_payload.put("cgst_percentage", vat.get("cgst_rate"));
+                            if (!vat.get("cgst_amount").equals(null)) {
+                                vision_payload.put("cgst_amount", vat.getString("cgst_amount").replaceAll("[^\\d.]", ""));
                             }
                             vision_payload.put("igst_percentage", "");
                             vision_payload.put("igst_amount", "");
                         }else{
-                            vision_payload.put("igst_percentage", vertex_payload.get("igst_percentage"));
-                            if (!vertex_payload.get("igst_amount").equals(null)) {
-                                vision_payload.put("igst_amount", vertex_payload.getString("igst_amount").replaceAll("[^\\d.]", ""));
+                            vision_payload.put("igst_percentage", vat.get("igst_rate"));
+                            if (!vat.get("igst_amount").equals(null)) {
+                                vision_payload.put("igst_amount", vat.getString("igst_amount").replaceAll("[^\\d.]", ""));
                             }
                             vision_payload.put("sgst_percentage", "");
                             vision_payload.put("cgst_percentage", "");
@@ -166,8 +107,9 @@ public class VertexAI {
                     vision_payload.put("eway_Bill", vertex_payload.get("eway_Bill"));
                     vision_payload.put("state", vertex_payload.get("state"));
                     vision_payload.put("vehicle_nbr", vertex_payload.get("vehicle_number"));
+                    // vision_payload.put("deliveryChallanNumber", vertex_payload.get("delivery_challan_number"));
                    
-                    System.out.println(vertex_payload.get("irn_number_or_invoice_reference_number"));
+
 
                     String IRN = (String) vertex_payload.get("irn_number_or_invoice_reference_number");
                     if (IRN.length()>50) {
@@ -177,10 +119,18 @@ public class VertexAI {
                     }
                     
                    
-                        if (!vertex_payload.get("purchase_order_number_and_type").equals(null)) {      
-                            String[] sc = vertex_payload.getString("purchase_order_number_and_type").split("[-/\\s]+");      
-                            if (sc.length>1) {
-                                System.out.println(sc[0]);
+                        if (!vertex_payload.get("purchase_order_number").equals(null)) {      
+                            String[] sc = vertex_payload.getString("purchase_order_number").split("[-/\\s]+");      
+                            if (sc.length==1) {
+                                if (sc[0].length() > 2) {
+                                    try {
+                                        vision_payload.put("po_number", Integer.parseInt(sc[0]));
+                                        vision_payload.put("po_type", "");
+                                    } catch (Exception e) {
+                                        vision_payload.put("po_number", 0);
+                                    }
+                                }
+                            }else{
                                 if (sc[0].length() > 2) {
                                     try {
                                         vision_payload.put("po_number", Integer.parseInt(sc[0]));
@@ -221,29 +171,9 @@ public class VertexAI {
                     JSONArray details = new JSONArray();
                     
 
-                    double[] total_line_weight = {0}  ;
-                    // vertex_payload.getJSONArray("details").forEach(line->{
-                    //     JSONObject lineItem =(JSONObject) line;
-                    //     JSONObject blankobj = new JSONObject();
-                        
-                    //     blankobj.put("s_no", lineItem.get("s_no"));
-                    //     blankobj.put("item_code", lineItem.get("item_code_or_description"));
-                    //     blankobj.put("description1", lineItem.get("description"));
-                    //     blankobj.put("hsn_code", lineItem.get("hsn_code_or_sac_code"));
-                    //     blankobj.put("uom", lineItem.get("uom"));
-                        
-                    //     // System.out.println(lineItem.getString("quantity").replaceAll("[^\\d.]", ""));
-                        
-                    //     System.out.println( lineItem.getString("Extract_unit_amount_or_Rate_Not_Base_Rate"));
-                    //     blankobj.put("quantity", lineItem.getString("quantity_or_QTY").replaceAll("[^\\d.]", ""));
-                    //     total_line_weight[0] = total_line_weight[0] + Double.parseDouble(lineItem.getString("quantity_or_QTY").replaceAll("[^\\d.]", ""));
-                    //     blankobj.put("unit_amount", lineItem.getString("Extract_unit_amount_or_Rate_Not_Base_Rate").replaceAll("[^\\d.]", ""));
-                    //     blankobj.put("amount", lineItem.getString("total_line_item_amount").replaceAll("[^\\d.]", ""));
-                        
-                    //     details.put(blankobj);                
-                    // });
+                    double[] total_line_weight = {0};
 
-                    JSONArray vertexDetails = vertex_payload.getJSONArray("details");
+                    JSONArray vertexDetails = vertex_payload.getJSONArray("line_items");
                     JSONArray visionDetails = vision_payload.getJSONArray("details");
                     for (int i = 0; i < vertexDetails.length(); i++) {
                         JSONObject lineItem = vertexDetails.getJSONObject(i);
@@ -258,10 +188,14 @@ public class VertexAI {
                         blankobj.put("uom", lineItem.get("uom"));
                         
                         // System.out.println(lineItem.getString("quantity").replaceAll("[^\\d.]", ""));
-                        
                         System.out.println( lineItem.getString("Extract_unit_amount_or_Rate_Not_Base_Rate"));
                         blankobj.put("quantity", lineItem.getString("quantity_or_QTY").replaceAll("[^\\d.]", ""));
-                        total_line_weight[0] = total_line_weight[0] + Double.parseDouble(lineItem.getString("quantity_or_QTY").replaceAll("[^\\d.]", ""));
+                        Double line_weight = 0.0;
+                        if(!lineItem.getString("quantity_or_QTY").isEmpty()){
+                            line_weight=Double.parseDouble(lineItem.getString("quantity_or_QTY").replaceAll("[^\\d.]", ""));
+                        }
+
+                        total_line_weight[0] = total_line_weight[0] + line_weight;
                         
                         try {
                             JSONObject visionLineItem = visionDetails.getJSONObject(i);
@@ -272,7 +206,7 @@ public class VertexAI {
                             }
                         } catch (Exception e) {
                             blankobj.put("unit_amount", lineItem.getString("Extract_unit_amount_or_Rate_Not_Base_Rate").replaceAll("[^\\d.]", ""));
-                            // TODO: handle exception
+                            
                         }
                         
                         
@@ -286,7 +220,7 @@ public class VertexAI {
                     
                     String we = ((String) vertex_payload.get("total_weight_or_quantity_of_invoice")).isEmpty() || vertex_payload.get("total_weight_or_quantity_of_invoice") == null 
                     ? "0" 
-                    : ((String) vertex_payload.get("total_weight_or_quantity_of_invoice")).replaceAll("^[^\\d.]*|[^\\d.]*$", "").replaceAll(",", "");
+                    : ((String) vertex_payload.get("total_weight_or_quantity_of_invoice")).replaceAll("[^\\d.]", "");
                 
                     Double totol_we = Double.parseDouble(we);
                     
@@ -299,46 +233,9 @@ public class VertexAI {
                     
                     vision_payload.put("details", details);
                     
-                    Path directory_Path = Paths.get(outputPath);
-                    try {
-                        // Delete the directory recursively
-                        deleteDirectory(directory_Path);
-                        System.out.println("Directory deleted successfully.");
-                    } catch (IOException e) {
-                        e.printStackTrace();
-                    }
+                  
 
                     System.out.println(vision_payload);
-                    
-                
-                    // return ResponseEntity.ok(result);
-                } catch (Exception ex) {
-                    ex.printStackTrace();
-                    
-                    Path directory_Path = Paths.get(outputPath);
-                    try {
-                        // Delete the directory recursively
-                        deleteDirectory(directory_Path);
-                        System.out.println("Directory deleted successfully.");
-                    } catch (IOException e) {
-                        e.printStackTrace();
-                    }
-                    // JOptionPane.showMessageDialog(null, ex.getStackTrace());
-                }
-           } else {
-               System.out.println("Failed to create the directory.");
-               //  for size less than 4mb
-           }
-        } else {
-            System.out.println("The directory already exists.");
-        }
-
-        // try (FileWriter file = new FileWriter("after.json")) {
-        //     file.write(vision_payload.toString());
-        //     System.out.println("Successfully wrote JSON object to file.");
-        // } catch (IOException e) {
-        //     e.printStackTrace();
-        // }
 
         return vision_payload;
     }
@@ -439,29 +336,49 @@ public class VertexAI {
 
     private static String createRequestBody(String pdfBase64) {
         return "{\n" +
-                "  \"contents\": {\n" +
-                "    \"role\": \"user\",\n" +
-                "    \"parts\": [\n" +
-                "      {\n" +
-                "        \"inlineData\": {\n" +
-                "          \"mimeType\": \"image/jpeg\",\n" +
-                "          \"data\": \"" + pdfBase64 + "\"\n" +
+                "  \"contents\": [\n" +
+                "    {\n" +
+                "      \"role\": \"user\",\n" +
+                "      \"parts\": [\n" +
+                "        {\n" +
+                "          \"inlineData\": {\n" +
+                "            \"mimeType\": \"application/pdf\",\n" +
+                "            \"data\": \"" + pdfBase64 + "\"\n" +
+                "          }\n" +
+                "        },\n" +
+                "        {\n" +
+                "          \"text\": \"You are a document entity extraction specialist. Given a document, your task is to extract the text value of the following entities:\\n{\\n \\\"Fetch_Invoice_No_or_invoice_number_or_bill_No_Not_Reference_Number\\\": \\\"\\\",\\n \\\"invoice_date\\\": \\\"\\\",\\n \\\"purchase_order_number\\\": \\\"\\\",\\n \\\"purchase_order_date\\\": \\\"\\\",\\n \\\"workOrderNumber\\\": 0,\\n \\\"vehicle_number\\\": \\\"\\\",\\n \\\"delivery_challan_number\\\": \\\"\\\",\\n \\\"state\\\": \\\"\\\",\\n \\\"irn_number_or_invoice_reference_number\\\": \\\"\\\",\\n \\\"eway_Bill\\\": \\\"\\\",\\n \\\"total_weight_or_quantity_of_invoice\\\": \\\"\\\",\\n \\\"taxable_value\\\": \\\"\\\",\\n \\\"total_amount\\\": \\\"\\\",\\n \\\"supplier_name\\\": \\\"\\\",\\n \\\"supplier_code\\\": \\\"\\\",\\n \\\"supplier's_Ref\\\": \\\"\\\",\\n \\\"vendor_code\\\": \\\"\\\",\\n \\\"Vendor_No\\\": \\\"\\\",\\n \\\"supplier_tax_id\\\": \\\"\\\",\\n \\\"bill_to_name\\\": \\\"\\\",\\n \\\"bill_to_tax_id\\\": \\\"\\\",\\n \\\"ship_to_name\\\": \\\"\\\",\\n \\\"ship_to_tax_id\\\": \\\"\\\",\\n \\\"transporter_name\\\": \\\"\\\",\\n \\\"transporter_tax_id\\\": \\\"\\\",\\n \\\"vat\\\": {\\n  \\\"sgst_rate\\\": \\\"\\\",\\n  \\\"sgst_amount\\\": \\\"\\\",\\n  \\\"cgst_rate\\\": \\\"\\\",\\n  \\\"cgst_amount\\\": \\\"\\\",\\n  \\\"igst_rate\\\": \\\"\\\",\\n  \\\"igst_amount\\\": \\\"\\\"\\n },\\n \\\"line_items\\\": [\\n  {\\n   \\\"s_no\\\": \\\"\\\",\\n   \\\"item_code_or_description\\\": \\\"\\\",\\n   \\\"description\\\": \\\"\\\",\\n   \\\"hsn_code_or_sac_code\\\": \\\"\\\",\\n   \\\"uom\\\": \\\"\\\",\\n   \\\"quantity_or_QTY\\\": \\\"\\\",\\n   \\\"Extract_unit_amount_or_Rate_Not_Base_Rate\\\": \\\"\\\",\\n   \\\"total_line_item_amount\\\": \\\"\\\"\\n  }\\n ]\\n}\"\n" +
                 "        }\n" +
-                "      },\n" +
-                "      {\n" +
-                "        \"text\": \"Extract the below data and return it in same format {\\\"purchase_order_number_and_type\\\":\\\"\\\",\\\"Fetch_Invoice_No._or_invoice_number_Not _Reference_Number\\\":\\\"\\\",\\\"invoice_date\\\":\\\"\\\",\\\"vehicle_number\\\":\\\"\\\",\\\"state\\\":\\\"\\\",\\\"workOrderNumber\\\":0,\\\"irn_number_or_invoice_reference_number\\\":\\\"\\\",\\\"eway_Bill\\\":\\\"\\\",\\\"po_type\\\":\\\"\\\",\\\"purchase_order_date\\\":\\\"\\\",\\\"total_weight_or_quantity_of_invoice\\\":\\\"\\\",\\\"sgst_percentage\\\":\\\"\\\",\\\"sgst_amount\\\":\\\"\\\",\\\"cgst_percentage\\\":\\\"\\\",\\\"cgst_amount\\\":\\\"\\\",\\\"igst_percentage\\\":\\\"\\\",\\\"igst_amount\\\":\\\"\\\",\\\"taxable_value\\\":\\\"\\\",\\\"total_amount\\\":\\\"\\\",\\\"details\\\":[{\\\"s_no\\\":\\\"\\\",\\\"item_code_or_description\\\":\\\"\\\",\\\"description\\\":\\\"\\\",\\\"hsn_code_or_sac_code\\\":\\\"\\\",\\\"uom\\\":\\\"\\\",\\\"quantity_or_QTY\\\":\\\"\\\",\\\"Extract_unit_amount_or_Rate_Not_Base_Rate\\\":\\\"\\\",\\\"total_line_item_amount\\\":\\\"\\\"}] }\"\n" +
-                "      }\n" +
-                "    ]\n" +
+                "      ]\n" +
+                "    }\n" +
+                "  ],\n" +
+                "  \"generationConfig\": {\n" +
+                "    \"maxOutputTokens\": 8192,\n" +
+                "    \"temperature\": 1,\n" +
+                "    \"topP\": 0.95\n" +
                 "  },\n" +
-                "\n" +
-                "  \"generation_config\": {\n" +
-                "    \"temperature\": 0.4,\n" +
-                "    \"topP\": 1.0,\n" +
-                "    \"topK\": 32,\n" +
-                "    \"maxOutputTokens\": 2048\n" +
-                "  }\n" +
+                "  \"safetySettings\": [\n" +
+                "    {\n" +
+                "      \"category\": \"HARM_CATEGORY_HATE_SPEECH\",\n" +
+                "      \"threshold\": \"BLOCK_MEDIUM_AND_ABOVE\"\n" +
+                "    },\n" +
+                "    {\n" +
+                "      \"category\": \"HARM_CATEGORY_DANGEROUS_CONTENT\",\n" +
+                "      \"threshold\": \"BLOCK_MEDIUM_AND_ABOVE\"\n" +
+                "    },\n" +
+                "    {\n" +
+                "      \"category\": \"HARM_CATEGORY_SEXUALLY_EXPLICIT\",\n" +
+                "      \"threshold\": \"BLOCK_MEDIUM_AND_ABOVE\"\n" +
+                "    },\n" +
+                "    {\n" +
+                "      \"category\": \"HARM_CATEGORY_HARASSMENT\",\n" +
+                "      \"threshold\": \"BLOCK_MEDIUM_AND_ABOVE\"\n" +
+                "    }\n" +
+                "  ]\n" +
                 "}";
     }
+    
+    
 
     public static void deleteDirectory(Path directory) throws IOException {
         Files.walk(directory)

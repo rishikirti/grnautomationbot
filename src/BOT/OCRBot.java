@@ -5,6 +5,7 @@ import org.json.JSONObject;
 
 
 import BOT.STOT.STOT;
+import BOT.Vertex.VertexAIDocument;
 import BOT.Vertex.VertexAIPDF;
 import Config.ConfigurationManager;
 import java.text.SimpleDateFormat;
@@ -94,7 +95,7 @@ public class OCRBot {
 
                         if (Supplier_Object.isEmpty()) {
                             System.out.println("GSTIN Not found with vision, now fetching with vertex AI.");
-                            vertexResponse = VertexAIPDF.VertexAIPostRequest(full_source_file_path).replace("\\\"null\\\"", "\\\"\\\"").replace("null", "\\\"\\\"");
+                            vertexResponse = VertexAIDocument.VertexAIPostRequest(full_source_file_path).replace("\\\"null\\\"", "\\\"\\\"").replace("null", "\\\"\\\"");
                             Supplier_Object = JDEFunctions.getVendorDetails(vertexResponse, vertexResponse,full_source_file_path);
                             System.out.println(Supplier_Object);
                         }
@@ -104,7 +105,7 @@ public class OCRBot {
                         String template = Supplier_Object.optString("TemplateID");
 
                         Path sourceFilePath = file.toPath();
-                        if (!Supplier_Object.isEmpty()) {
+                        if (!Supplier_Object.isEmpty() && !vendorCode.equals("0")) {
                             System.out.println(Supplier_Object.getInt("AddressBookCode"));
                             System.out.println(Supplier_Object.getString("MailingName"));
                             if (Supplier_Object.getString("SupplierType").equalsIgnoreCase("InterCompany")) {

@@ -23,7 +23,7 @@ public class STOT {
         if (vendorInvoiceNumber == null) {
             // vendorInvoiceNumber = REGEXFunctions.extractInvoiceNumber(ocr_string,//
             // "Invoice #\\s*(\\d+)");
-            vendorInvoiceNumber = REGEXFunctions.extractInvoiceNumber(ocr_string, "Invoice #\\s*(\\d{8})\\s*");
+            vendorInvoiceNumber = REGEXFunctions.extractInvoiceNumber(ocr_string, "Invoice #\\s*(\\d{6,8})\\s*");
             if (vendorInvoiceNumber == null) {
                 vendorInvoiceNumber = REGEXFunctions.extractInvoiceNumber1(ocr_string);
             }

@@ -138,7 +138,7 @@ public class REGEXFunctions {
 
     public static String extractInvoiceNumber1(String text) {
         // Regular expression to extract the invoice number
-        String pattern = "RI Invoice#\\s*\\[Consignor/Consignee Information\\]\\s*(\\d+)";
+        String pattern = "Invoice#\\s*\\[Consignor/Consignee Information\\]\\s*(\\d+)";
         // Compile the pattern
         Pattern r = Pattern.compile(pattern);
 
