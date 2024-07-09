@@ -3,7 +3,7 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-import BOT.Vertex.VertexAI;
+import BOT.Vertex.VertexAIDocument;
 import BOT.Vertex.VertexAIPDF;
 import Config.ConfigurationManager;
 
@@ -476,13 +476,30 @@ public class OCR_Sample {
 
                             try {
                                 String Gate_Number = "";
-                                // Load the PDF document
+
                                 PDDocument document = PDDocument.load(new File(file_name));
-                                // Get the page count
                                 int pageCount = document.getNumberOfPages();
                                 System.out.println("Page Count: " + pageCount);
-                                // Close the document
                                 document.close();
+
+                                // =============== vertex calling conditions
+                                boolean[] details_vertex_flag = {false};
+                                gate_entry_payload.getJSONArray("details").forEach(line->{
+                                    JSONObject obj = (JSONObject)line;
+                                    String unit_amount =(String) obj.get("unit_amount");
+                                    String amount =(String) obj.get("amount");
+                                    System.out.println(unit_amount+" and "+amount);
+                                    
+                                    if (unit_amount.isEmpty() || amount.isEmpty()) {
+                                        details_vertex_flag[0] = true;
+                                        
+                                    }
+                                });
+                                Double taxable_value =Double.parseDouble(gate_entry_payload.get("taxable_value").toString());
+                                Double amount =Double.parseDouble(gate_entry_payload.get("amount").toString());
+                                int poNumber =Integer.parseInt(gate_entry_payload.get("po_number").toString());
+                                // =============== vertex calling conditions
+                                
                                 if (pageCount == 1) {
                                     // Assuming vendor_code is a key in your JSON object
                                     String vendorCodeValue = gate_entry_payload.optString("vendor_code", ""); // Retrieve vendor_code value
@@ -490,32 +507,10 @@ public class OCR_Sample {
                                     gate_entry_payload.put("vendor_code", vendorCodeValue);
                                     
                                     //===== Vertex AI call =====
-                                    
-                                    
-                                    boolean[] details_vertex_flag = {false};
-                                    gate_entry_payload.getJSONArray("details").forEach(line->{
-                                        JSONObject obj = (JSONObject)line;
-                                        String unit_amount =(String) obj.get("unit_amount");
-                                        String amount =(String) obj.get("amount");
-                                        System.out.println(unit_amount+" and "+amount);
-                                        
-                                        if (unit_amount.isEmpty() || amount.isEmpty()) {
-                                            details_vertex_flag[0] = true;
-                                            
-                                        }
-                                    });
-                                    
-                                    
-                                    
-                                    Double taxable_value =Double.parseDouble(gate_entry_payload.get("taxable_value").toString());
-                                    Double amount =Double.parseDouble(gate_entry_payload.get("amount").toString());
-                                    int poNumber =Integer.parseInt(gate_entry_payload.get("po_number").toString());
-                                
-
                                    
                                     if (details_vertex_flag[0] || gate_entry_payload.getString("invoice_number").isEmpty() || gate_entry_payload.getString("invoice_date").isEmpty() || poNumber==0 || taxable_value==0 || amount == 0) {
                                         System.out.println("empty");
-                                        gate_entry_payload = VertexAIPDF.sendToVertexAI(gate_entry_payload,file_name,vertexResponse);
+                                        gate_entry_payload = VertexAIDocument.sendToVertexAI(gate_entry_payload,file_name,vertexResponse);
                                     }else{
                                         System.out.println("not empyt");
                                         System.out.println(gate_entry_payload);
@@ -559,8 +554,19 @@ public class OCR_Sample {
                                     vendorCodeValue = vendorCodeValue.trim(); // Trim the value
 
                                     gate_entry_payload.put("vendor_code", vendorCodeValue);
-                                    JSONObject documentAI_payload = documentAI.sendToDocumentAI(gate_entry_payload,file_name);
-                                    System.out.println("Payload after Document AI : " + gate_entry_payload);
+
+                                     //===== DocumentAI call =====
+                                   
+                                     JSONObject documentAI_payload = new JSONObject();
+                                    if (details_vertex_flag[0] || gate_entry_payload.getString("invoice_number").isEmpty() || gate_entry_payload.getString("invoice_date").isEmpty() || poNumber==0 || taxable_value==0 || amount == 0) {
+                                        System.out.println("empty");
+                                        documentAI_payload = documentAI.sendToDocumentAI(gate_entry_payload,file_name);
+                                        System.out.println("Payload after Document AI : " + gate_entry_payload);
+                                    }else{
+                                        System.out.println("not empyt");
+                                    }
+
+                                    //===== DocumentAI call =====
 
                                     
                                     String invoice_num = documentAI_payload.getString("invoice_number").replace("\"", "").replace("|", "");

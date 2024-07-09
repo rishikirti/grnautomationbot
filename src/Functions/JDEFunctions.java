@@ -22,6 +22,7 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import BOT.OCRBot;
+import BOT.Vertex.VertexAIDocument;
 import BOT.Vertex.VertexAIPDF;
 import Config.ConfigurationManager;
 
@@ -48,8 +49,23 @@ public class JDEFunctions {
                     GSTIN = gstin;
                     break;
                 }
-            }else{
-                // return "Error: "
+            }else if (!gstinList.isEmpty() && gstinList.size() > 1) {
+                System.out.println("More than 1 GSTIN Found, Calling Vertex AI for vendor GSTIN.");
+                String vertexResponse = "";
+                if (OCRBot.vertexResponse.equals("")) {
+                    vertexResponse = VertexAIDocument.VertexAIPostRequest(full_pdf_path).replace("\\\"null\\\"", "\\\"\\\"").replace("null", "\\\"\\\"");
+                    OCRBot.vertexResponse = vertexResponse;
+                } else {
+                    vertexResponse = OCRBot.vertexResponse;
+                }
+
+                JSONObject json = new JSONObject(vertexResponse.replace("```json", "").replace("```", ""));       
+                String appayload = json.getJSONArray("candidates").getJSONObject(0).getJSONObject("content").getJSONArray("parts").getJSONObject(0).getString("text");
+                JSONObject vertex_payload = new JSONObject(appayload);
+                System.out.println("GSTIN found with vertex : "+vertex_payload.getString("supplier_tax_id"));
+                if (!vertex_payload.getString("supplier_tax_id").contains("AABCR3925R")) {
+                    GSTIN = vertex_payload.getString("supplier_tax_id");
+                }
             }
             if (!cinList.isEmpty()) {
                 for (String cin : cinList) {
@@ -519,7 +535,7 @@ public class JDEFunctions {
 
             String vertexResponse = "";
             if (OCRBot.vertexResponse.equals("")) {
-                vertexResponse = VertexAIPDF.VertexAIPostRequest(full_pdf_path).replace("\\\"null\\\"", "\\\"\\\"").replace("null", "\\\"\\\"");
+                vertexResponse = VertexAIDocument.VertexAIPostRequest(full_pdf_path).replace("\\\"null\\\"", "\\\"\\\"").replace("null", "\\\"\\\"");
                 OCRBot.vertexResponse = vertexResponse;
             } else {
                 vertexResponse = OCRBot.vertexResponse;
@@ -531,7 +547,7 @@ public class JDEFunctions {
             System.out.println(vertex_payload);
         
             String vendorcode = vertex_payload.getString("vendor_code");
-            String vendorNo = vertex_payload.getString("Vendor_No.");
+            String vendorNo = vertex_payload.getString("Vendor_No");
             String suppliersRef = vertex_payload.getString("supplier's_Ref");
 
             Set<String> uniqueValues = new HashSet<>();
