@@ -3,10 +3,8 @@ import java.nio.file.StandardCopyOption;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-
 import BOT.STOT.STOT;
 import BOT.Vertex.VertexAIDocument;
-import BOT.Vertex.VertexAIPDF;
 import Config.ConfigurationManager;
 import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;

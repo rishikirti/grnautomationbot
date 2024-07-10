@@ -23,7 +23,6 @@ import org.json.JSONObject;
 
 import BOT.OCRBot;
 import BOT.Vertex.VertexAIDocument;
-import BOT.Vertex.VertexAIPDF;
 import Config.ConfigurationManager;
 
 public class JDEFunctions {
@@ -38,7 +37,7 @@ public class JDEFunctions {
             JSONObject ShipToObj = new JSONObject();
             List<String> gstinList = REGEXFunctions.extractGSTINs(ocr_String.replace(" ", ""));
             List<String> cinList = REGEXFunctions.extractCINNumber(ocr_String);
-            List<String> panList = REGEXFunctions.extractPANNumber(ocr_String);
+            List<String> panList = REGEXFunctions.extractPANNumber(ocr_String.replace(" ", ""));
             List<String> rsbBuList = REGEXFunctions.extractRSBVendorCode(ocr_string_final);
             String GSTIN = "";
             String CIN = "";
@@ -47,7 +46,6 @@ public class JDEFunctions {
             if (!gstinList.isEmpty() && gstinList.size() == 1) {
                 for (String gstin : gstinList) {
                     GSTIN = gstin;
-                    break;
                 }
             }else if (!gstinList.isEmpty() && gstinList.size() > 1) {
                 System.out.println("More than 1 GSTIN Found, Calling Vertex AI for vendor GSTIN.");
@@ -169,19 +167,28 @@ public class JDEFunctions {
             String pan = PAN;
             if (pan != null && !pan.trim().isEmpty()) {
                 System.out.println("PAN Number found: " + pan);
-                String payload_pan = "table/F75I210?$filter=F75I210.I75ECCN CONTAINS " + PAN + "&$field=F75I210.AN8";
-                String jsonResponse_pan = sendJDEGetRequest(
-                        ConfigurationManager.getOrchURL() + "/jderest/v2/dataservice/" + payload_pan, "JDE");
-                int f0101_an8_pan = getAddressBookNumber(jsonResponse_pan);
-                addressBook_obj = getAddressBookObjJDE(f0101_an8_pan, GSTIN);
-                return addressBook_obj;
+                for (int i = 0; i < 2; i++) {  
+                    String payload_pan = "";
+                    String table = "";
+                    if (i==0) {
+                        payload_pan = "table/F75I210?$filter=F75I210.I75ECCN CONTAINS " + PAN + "&$field=F75I210.AN8";
+                        table = "F75I210";
+                    }else{
+                        payload_pan = "table/F75I211?$filter=F75I211.YPN1 CONTAINS "+ PAN +"&$field=F75I211.AN8";
+                        table = "F75I211";
+                    }   
+                    String jsonResponse_pan = sendJDEGetRequest(ConfigurationManager.getOrchURL() + "/jderest/v2/dataservice/" + payload_pan, "JDE");
+                    int f0101_an8_pan = getAddressBookNumber(jsonResponse_pan,table);
+                    if (f0101_an8_pan != 0 || i==1) {
+                        addressBook_obj = getAddressBookObjJDE(f0101_an8_pan, GSTIN);
+                        return addressBook_obj;
+                    }
+                }
             } else if (cin != null && !cin.trim().isEmpty()) {
                 System.out.println("Found CIN: " + cin);
-                String payload_cin = "table/F75I210?$filter=F75I210.I75ORAC EQ " + cin
-                        + "&$field=F75I210.AN8|F75I210.I75ECCN";
-                String jsonResponse_cin = sendJDEGetRequest(
-                        ConfigurationManager.getOrchURL() + "/jderest/v2/dataservice/" + payload_cin, "JDE");
-                int f0101_an8_cin = getAddressBookNumber(jsonResponse_cin);
+                String payload_cin = "table/F75I210?$filter=F75I210.I75ORAC EQ " + cin + "&$field=F75I210.AN8|F75I210.I75ECCN";
+                String jsonResponse_cin = sendJDEGetRequest(ConfigurationManager.getOrchURL() + "/jderest/v2/dataservice/" + payload_cin, "JDE");
+                int f0101_an8_cin = getAddressBookNumber(jsonResponse_cin,"F75I210");
                 System.out.println(f0101_an8_cin);
                 String addressBookGSTIN = getAddressBookGSTINJDE(jsonResponse_cin);
                 System.out.println(addressBookGSTIN);
@@ -583,17 +590,17 @@ public class JDEFunctions {
         return 0; // No data or no F75I210_AN8 value found
     }
 
-    public static int getAddressBookNumber(String jsonResponse) {
+    public static int getAddressBookNumber(String jsonResponse,String table) {
         JSONObject root = new JSONObject(jsonResponse);
         System.out.println(root);
-        JSONObject fs_DATABROWSE_F0006 = root.getJSONObject("fs_DATABROWSE_F75I210");
+        JSONObject fs_DATABROWSE_F0006 = root.getJSONObject("fs_DATABROWSE_"+table);
         JSONObject data = fs_DATABROWSE_F0006.getJSONObject("data");
         JSONObject gridData = data.getJSONObject("gridData");
         JSONArray rowset = gridData.getJSONArray("rowset");
 
         if (rowset.length() > 0) {
             JSONObject firstRow = rowset.getJSONObject(0);
-            return firstRow.optInt("F75I210_AN8");
+            return firstRow.optInt(table+"_AN8");
         }
         return 0; // No data or no F75I210_AN8 value found
     }

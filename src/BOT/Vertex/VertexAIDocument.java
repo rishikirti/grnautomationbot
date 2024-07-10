@@ -222,10 +222,10 @@ public class VertexAIDocument {
                     ? "0" 
                     : ((String) vertex_payload.get("total_weight_or_quantity_of_invoice")).replaceAll("[^\\d.]", "");
                 
-                    Double totol_we = Double.parseDouble(we);
+                    Double totol_we = Double.parseDouble(we.replaceAll("[^0-9]+$", ""));
                     
                     if (totol_we == total_line_weight[0]) {
-                        vision_payload.put("weight",we.replaceAll("[^\\d.]", ""));
+                        vision_payload.put("weight",totol_we);
                     }else{
                         vision_payload.put("weight",total_line_weight[0]);
                     }
