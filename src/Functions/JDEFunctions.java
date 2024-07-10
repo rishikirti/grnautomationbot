@@ -36,6 +36,7 @@ public class JDEFunctions {
 
             JSONObject supplierObj = new JSONObject();
             JSONObject ShipToObj = new JSONObject();
+            JSONObject BillToObj = new JSONObject();
             List<String> gstinList = REGEXFunctions.extractGSTINs(ocr_String.replace(" ", ""));
             List<String> cinList = REGEXFunctions.extractCINNumber(ocr_String);
             List<String> panList = REGEXFunctions.extractPANNumber(ocr_String);
@@ -64,8 +65,13 @@ public class JDEFunctions {
                 JSONObject vertex_payload = new JSONObject(appayload);
 
                 
-                System.out.println("GSTIN found with vertex : "+vertex_payload.getString("supplier_tax_id"));
-                if (!vertex_payload.getString("supplier_tax_id").contains("AABCR3925R")) {
+                System.out.println("Vertex Response : "+vertex_payload);
+                if (vertex_payload.getString("bill_to_tax_id").contains("AABCR3925R") && vertex_payload.getString("ship_to_tax_id").contains("AABCR3925R") && !vertex_payload.getString("supplier_tax_id").contains("AABCR3925R")) {                    
+                    System.out.println("Vendor GSTIN found with vertex : "+vertex_payload.getString("supplier_tax_id"));
+                    GSTIN = vertex_payload.getString("supplier_tax_id");
+                }else{
+                    System.out.println("Ship To GSTIN is Diff. "+ vertex_payload.getString("ship_to_tax_id"));
+                    ShipToObj = getAddressBookObj(vertex_payload.getString("ship_to_tax_id"),ocr_String,CIN,PAN);
                     GSTIN = vertex_payload.getString("supplier_tax_id");
                 }
             }
@@ -122,8 +128,13 @@ public class JDEFunctions {
                             supplierObj.put("SupplierType","Vendor");
                         }
                     }
-                    ShipToObj = getAddressBookObjJDE(40000004,"");
-                    supplierObj.put("ShipToObj",ShipToObj);
+                    BillToObj = getAddressBookObjJDE(40000004,"");
+                    if (ShipToObj.isEmpty()) {
+                        supplierObj.put("ShipToObj",BillToObj);
+                    }else{
+                        supplierObj.put("ShipToObj",ShipToObj);
+                    }
+                    supplierObj.put("BillToObj",BillToObj);
                     supplierObj.put("SupplierType","Vendor");
                 }
             }

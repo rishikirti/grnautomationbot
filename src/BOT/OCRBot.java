@@ -141,7 +141,7 @@ public class OCRBot {
                                 gate_number = Gate_Number;
                             } else {
                                 System.out.println("Bill Found ");
-                                gate_number = OCR_Sample.processVendorTemplate(ocr_data_vision, vendorCode, template, full_source_file_path, Supplier_Object,Supplier_Object.getJSONObject("ShipToObj"),vertexResponse);
+                                gate_number = OCR_Sample.processVendorTemplate(ocr_data_vision, vendorCode, template, full_source_file_path, Supplier_Object,Supplier_Object.getJSONObject("BillToObj"),Supplier_Object.getJSONObject("ShipToObj"),vertexResponse);
                             }
 
                             if (gate_number == null) {

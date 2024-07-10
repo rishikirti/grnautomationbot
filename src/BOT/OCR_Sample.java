@@ -4,7 +4,6 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import BOT.Vertex.VertexAIDocument;
-import BOT.Vertex.VertexAIPDF;
 import Config.ConfigurationManager;
 
 import java.io.IOException;
@@ -21,7 +20,7 @@ import Functions.*;
 
 public class OCR_Sample {
 
-    public static String processVendorTemplate(JSONArray ocr_data_vision, String vendorCode, String template, String path, JSONObject Supplier_Object, JSONObject ShipToObj,String vertexResponse) {
+    public static String processVendorTemplate(JSONArray ocr_data_vision, String vendorCode, String template, String path, JSONObject Supplier_Object,  JSONObject BillToObj ,JSONObject ShipToObj,String vertexResponse) {
 
         try {
 
@@ -276,7 +275,7 @@ public class OCR_Sample {
                             Supplier_Obj = Supplier_Object;
                         }
                         System.out.println(Supplier_Obj);
-                        BillTo_Obj = ShipToObj;
+                        BillTo_Obj = BillToObj;
                         
                         JSONArray po_types = new JSONArray();
                         po_types.put(0, "OB");
