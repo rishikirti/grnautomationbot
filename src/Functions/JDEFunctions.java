@@ -28,9 +28,10 @@ import Config.ConfigurationManager;
 public class JDEFunctions {
     public static String full_pdf_path = "";
 
-    public static JSONObject getVendorDetails(String ocr_String , String ocr_string_final,String full_source_file_path) throws Exception {
-        
-    try {
+    public static JSONObject getVendorDetails(String ocr_String, String ocr_string_final, String full_source_file_path)
+            throws Exception {
+
+        try {
             full_pdf_path = full_source_file_path;
 
             JSONObject supplierObj = new JSONObject();
@@ -47,22 +48,23 @@ public class JDEFunctions {
                 for (String gstin : gstinList) {
                     GSTIN = gstin;
                 }
-            }else if (!gstinList.isEmpty() && gstinList.size() > 1) {
+            } else if (!gstinList.isEmpty() && gstinList.size() > 1) {
                 System.out.println("More than 1 GSTIN Found, Calling Vertex AI for vendor GSTIN.");
                 String vertexResponse = "";
                 if (OCRBot.vertexResponse.equals("")) {
-                    vertexResponse = VertexAIDocument.VertexAIPostRequest(full_pdf_path).replace("\\\"null\\\"", "\\\"\\\"").replace("null", "\\\"\\\"");
+                    vertexResponse = VertexAIDocument.VertexAIPostRequest(full_pdf_path)
+                            .replace("\\\"null\\\"", "\\\"\\\"").replace("null", "\\\"\\\"");
                     OCRBot.vertexResponse = vertexResponse;
                 } else {
                     vertexResponse = OCRBot.vertexResponse;
                 }
 
-                JSONObject json = new JSONObject(vertexResponse.replace("```json", "").replace("```", ""));       
-                String appayload = json.getJSONArray("candidates").getJSONObject(0).getJSONObject("content").getJSONArray("parts").getJSONObject(0).getString("text");
+                JSONObject json = new JSONObject(vertexResponse.replace("```json", "").replace("```", ""));
+                String appayload = json.getJSONArray("candidates").getJSONObject(0).getJSONObject("content")
+                        .getJSONArray("parts").getJSONObject(0).getString("text");
                 JSONObject vertex_payload = new JSONObject(appayload);
 
-                
-                System.out.println("GSTIN found with vertex : "+vertex_payload.getString("supplier_tax_id"));
+                System.out.println("GSTIN found with vertex : " + vertex_payload.getString("supplier_tax_id"));
                 if (!vertex_payload.getString("supplier_tax_id").contains("AABCR3925R")) {
                     GSTIN = vertex_payload.getString("supplier_tax_id");
                 }
@@ -87,50 +89,51 @@ public class JDEFunctions {
                 }
             }
 
-            if (!RSBBU.isEmpty()){
+            if (!RSBBU.isEmpty()) {
                 String f0006_payload = "table/F0006?$filter=F0006.MCU EQ " + RSBBU + "&$field=F0006.AN8";
-                String jsonResponse = JDEFunctions.sendJDEGetRequest(ConfigurationManager.getOrchURL()+"/jderest/v2/dataservice/" + f0006_payload,"JDE");
+                String jsonResponse = JDEFunctions.sendJDEGetRequest(
+                        ConfigurationManager.getOrchURL() + "/jderest/v2/dataservice/" + f0006_payload, "JDE");
                 int f0006_an8 = parseJsonResponseGet(jsonResponse);
-                if (f0006_an8>0){
-                    supplierObj = getAddressBookObjJDE(f0006_an8,GSTIN);
-                    supplierObj.put("SupplierType","InterCompany");
-                    ShipToObj = getAddressBookObjJDE(40000004,"");
-                    supplierObj.put("ShipToObj",ShipToObj);
-                }else{
-                    supplierObj.put("SupplierType","InterCompany");
-                    ShipToObj = getAddressBookObjJDE(40000004,"");
-                    supplierObj.put("ShipToObj",ShipToObj);
+                if (f0006_an8 > 0) {
+                    supplierObj = getAddressBookObjJDE(f0006_an8, GSTIN);
+                    supplierObj.put("SupplierType", "InterCompany");
+                    ShipToObj = getAddressBookObjJDE(40000004, "");
+                    supplierObj.put("ShipToObj", ShipToObj);
+                } else {
+                    supplierObj.put("SupplierType", "InterCompany");
+                    ShipToObj = getAddressBookObjJDE(40000004, "");
+                    supplierObj.put("ShipToObj", ShipToObj);
                 }
             }
 
-            if (!supplierObj.optString("SupplierType").equalsIgnoreCase("InterCompany")){
-                supplierObj = getAddressBookObj(GSTIN,ocr_String,CIN,PAN);
+            if (!supplierObj.optString("SupplierType").equalsIgnoreCase("InterCompany")) {
+                supplierObj = getAddressBookObj(GSTIN, ocr_String, CIN, PAN);
                 if (!supplierObj.isEmpty()) {
                     String jdbcUrl = ConfigurationManager.getJDEURL();
                     String username = ConfigurationManager.getUsername();
                     String password = ConfigurationManager.getPassword();
-                    
+
                     System.out.println(supplierObj);
                     Connection connection = DriverManager.getConnection(jdbcUrl, username, password);
-                    if (supplierObj.optInt("AddressBookCode")!=0){
-                        JSONArray temp_obj = getSupplierTemplate(connection,supplierObj.optInt("AddressBookCode"));
+                    if (supplierObj.optInt("AddressBookCode") != 0) {
+                        JSONArray temp_obj = getSupplierTemplate(connection, supplierObj.optInt("AddressBookCode"));
                         if (temp_obj != null && temp_obj.length() > 0) {
                             supplierObj.put("CenterValue", temp_obj.getJSONObject(0).optString("center_value"));
                             supplierObj.put("TemplateID", temp_obj.getJSONObject(0).optString("vendor_template_id"));
-                            supplierObj.put("SupplierType","Vendor");
+                            supplierObj.put("SupplierType", "Vendor");
                         }
                     }
-                    ShipToObj = getAddressBookObjJDE(40000004,"");
-                    supplierObj.put("ShipToObj",ShipToObj);
-                    supplierObj.put("SupplierType","Vendor");
+                    ShipToObj = getAddressBookObjJDE(40000004, "");
+                    supplierObj.put("ShipToObj", ShipToObj);
+                    supplierObj.put("SupplierType", "Vendor");
                 }
             }
 
             return supplierObj;
-            }catch (Exception e){
-                System.out.println("Error in main function : "+e);
-                return  null;
-            }
+        } catch (Exception e) {
+            System.out.println("Error in main function : " + e);
+            return null;
+        }
     }
 
     public static int parseJsonResponseGet(String jsonResponse) {
@@ -156,7 +159,8 @@ public class JDEFunctions {
         JSONObject addressBook_obj = new JSONObject();
         int f0101_an8 = 0;
         if (GSTIN != null && !GSTIN.trim().isEmpty()) {
-            String jsonResponse = sendJDEGetRequest(ConfigurationManager.getOrchURL() + "/jderest/v2/dataservice/" + payload, "JDE");
+            String jsonResponse = sendJDEGetRequest(
+                    ConfigurationManager.getOrchURL() + "/jderest/v2/dataservice/" + payload, "JDE");
             f0101_an8 = getAddressBookNumberFromV5600001(jsonResponse);
         }
         if (f0101_an8 > 0) {
@@ -167,28 +171,31 @@ public class JDEFunctions {
             String pan = PAN;
             if (pan != null && !pan.trim().isEmpty()) {
                 System.out.println("PAN Number found: " + pan);
-                for (int i = 0; i < 2; i++) {  
+                for (int i = 0; i < 2; i++) {
                     String payload_pan = "";
                     String table = "";
-                    if (i==0) {
+                    if (i == 0) {
                         payload_pan = "table/F75I210?$filter=F75I210.I75ECCN CONTAINS " + PAN + "&$field=F75I210.AN8";
                         table = "F75I210";
-                    }else{
-                        payload_pan = "table/F75I211?$filter=F75I211.YPN1 CONTAINS "+ PAN +"&$field=F75I211.AN8";
+                    } else {
+                        payload_pan = "table/F75I211?$filter=F75I211.YPN1 CONTAINS " + PAN + "&$field=F75I211.AN8";
                         table = "F75I211";
-                    }   
-                    String jsonResponse_pan = sendJDEGetRequest(ConfigurationManager.getOrchURL() + "/jderest/v2/dataservice/" + payload_pan, "JDE");
-                    int f0101_an8_pan = getAddressBookNumber(jsonResponse_pan,table);
-                    if (f0101_an8_pan != 0 || i==1) {
+                    }
+                    String jsonResponse_pan = sendJDEGetRequest(
+                            ConfigurationManager.getOrchURL() + "/jderest/v2/dataservice/" + payload_pan, "JDE");
+                    int f0101_an8_pan = getAddressBookNumber(jsonResponse_pan, table);
+                    if (f0101_an8_pan != 0 || i == 1) {
                         addressBook_obj = getAddressBookObjJDE(f0101_an8_pan, GSTIN);
                         return addressBook_obj;
                     }
                 }
             } else if (cin != null && !cin.trim().isEmpty()) {
                 System.out.println("Found CIN: " + cin);
-                String payload_cin = "table/F75I210?$filter=F75I210.I75ORAC EQ " + cin + "&$field=F75I210.AN8|F75I210.I75ECCN";
-                String jsonResponse_cin = sendJDEGetRequest(ConfigurationManager.getOrchURL() + "/jderest/v2/dataservice/" + payload_cin, "JDE");
-                int f0101_an8_cin = getAddressBookNumber(jsonResponse_cin,"F75I210");
+                String payload_cin = "table/F75I210?$filter=F75I210.I75ORAC EQ " + cin
+                        + "&$field=F75I210.AN8|F75I210.I75ECCN";
+                String jsonResponse_cin = sendJDEGetRequest(
+                        ConfigurationManager.getOrchURL() + "/jderest/v2/dataservice/" + payload_cin, "JDE");
+                int f0101_an8_cin = getAddressBookNumber(jsonResponse_cin, "F75I210");
                 System.out.println(f0101_an8_cin);
                 String addressBookGSTIN = getAddressBookGSTINJDE(jsonResponse_cin);
                 System.out.println(addressBookGSTIN);
@@ -540,70 +547,132 @@ public class JDEFunctions {
             JSONObject firstRow = rowset.getJSONObject(0);
             return firstRow.optInt("F75I210_AN8");
         } else if (rowset.length() > 1) {
-            System.out.println("Multiple Vendor code present on same GSTIN.");
+            System.out.println();
 
-            String vertexResponse = "";
-            if (OCRBot.vertexResponse.equals("")) {
-                vertexResponse = VertexAIDocument.VertexAIPostRequest(full_pdf_path).replace("\\\"null\\\"", "\\\"\\\"").replace("null", "\\\"\\\"");
-                OCRBot.vertexResponse = vertexResponse;
-            } else {
-                vertexResponse = OCRBot.vertexResponse;
-            }
+             return getInvoiceVendorCode(rowset,"GSTIN");
 
-            JSONObject json = new JSONObject(vertexResponse.replace("```json", "").replace("```", ""));       
-            String appayload = json.getJSONArray("candidates").getJSONObject(0).getJSONObject("content").getJSONArray("parts").getJSONObject(0).getString("text");
-            JSONObject vertex_payload = new JSONObject(appayload);
-            System.out.println(vertex_payload);
-        
-            String vendorcode = vertex_payload.getString("vendor_code");
-            String vendorNo = vertex_payload.getString("Vendor_No");
-            String suppliersRef = vertex_payload.getString("supplier's_Ref");
+            // String vertexResponse = "";
+            // if (OCRBot.vertexResponse.equals("")) {
+            // vertexResponse =
+            // VertexAIDocument.VertexAIPostRequest(full_pdf_path).replace("\\\"null\\\"",
+            // "\\\"\\\"").replace("null", "\\\"\\\"");
+            // OCRBot.vertexResponse = vertexResponse;
+            // } else {
+            // vertexResponse = OCRBot.vertexResponse;
+            // }
 
-            Set<String> uniqueValues = new HashSet<>();
+            // JSONObject json = new JSONObject(vertexResponse.replace("```json",
+            // "").replace("```", ""));
+            // String appayload =
+            // json.getJSONArray("candidates").getJSONObject(0).getJSONObject("content").getJSONArray("parts").getJSONObject(0).getString("text");
+            // JSONObject vertex_payload = new JSONObject(appayload);
+            // System.out.println(vertex_payload);
 
-            if (!vendorcode.isEmpty()) {
-                uniqueValues.add(vendorcode.replaceAll("[^0-9]", ""));
-            }
-            if (!vendorNo.isEmpty()) {
-                uniqueValues.add(vendorNo.replaceAll("[^0-9]", ""));
-            }
-            if (!suppliersRef.isEmpty()) {
-                uniqueValues.add(suppliersRef.replaceAll("[^0-9]", ""));
-            }
+            // String vendorcode = vertex_payload.getString("vendor_code");
+            // String vendorNo = vertex_payload.getString("Vendor_No");
+            // String suppliersRef = vertex_payload.getString("supplier's_Ref");
 
-            List<String> uniqueValuesList = new ArrayList<>(uniqueValues);
-            if (uniqueValuesList.size() == 1) {
-                System.out.println("Vendor code found in Invoice : "+uniqueValuesList.get(0));
-                System.out.println("Vendor code found on GSTIN : "+rowset);
-                for (int i = 0; i < rowset.length(); i++) {
-                    JSONObject firstRow = rowset.getJSONObject(i);
-                    System.out.println(uniqueValuesList.get(0).contains(firstRow.get("F75I210_AN8").toString()));
-                    if (uniqueValuesList.get(0).contains(firstRow.get("F75I210_AN8").toString())) {
-                        return firstRow.optInt("F75I210_AN8");
-                    }
-                }
-            }
-            JSONObject firstRow = rowset.getJSONObject(0);
-            return firstRow.optInt("F75I210_AN8");
+            // Set<String> uniqueValues = new HashSet<>();
+
+            // if (!vendorcode.isEmpty()) {
+            // uniqueValues.add(vendorcode.replaceAll("[^0-9]", ""));
+            // }
+            // if (!vendorNo.isEmpty()) {
+            // uniqueValues.add(vendorNo.replaceAll("[^0-9]", ""));
+            // }
+            // if (!suppliersRef.isEmpty()) {
+            // uniqueValues.add(suppliersRef.replaceAll("[^0-9]", ""));
+            // }
+
+            // List<String> uniqueValuesList = new ArrayList<>(uniqueValues);
+            // if (uniqueValuesList.size() == 1) {
+            // System.out.println("Vendor code found in Invoice :
+            // "+uniqueValuesList.get(0));
+            // System.out.println("Vendor code found on GSTIN : "+rowset);
+            // for (int i = 0; i < rowset.length(); i++) {
+            // JSONObject firstRow = rowset.getJSONObject(i);
+            // System.out.println(uniqueValuesList.get(0).contains(firstRow.get("F75I210_AN8").toString()));
+            // if (uniqueValuesList.get(0).contains(firstRow.get("F75I210_AN8").toString()))
+            // {
+            // return firstRow.optInt("F75I210_AN8");
+            // }
+            // }
+            // }
+            // JSONObject firstRow = rowset.getJSONObject(0);
+            // return firstRow.optInt("F75I210_AN8");
 
         }
         return 0; // No data or no F75I210_AN8 value found
     }
 
-    public static int getAddressBookNumber(String jsonResponse,String table) {
+    public static int getInvoiceVendorCode(JSONArray rowset,String msg) throws IOException {
+        System.out.println("Multiple Vendor code present on same "+msg+".");
+
+        String vertexResponse = "";
+        if (OCRBot.vertexResponse.equals("")) {
+            vertexResponse = VertexAIDocument.VertexAIPostRequest(full_pdf_path).replace("\\\"null\\\"", "\\\"\\\"")
+                    .replace("null", "\\\"\\\"");
+            OCRBot.vertexResponse = vertexResponse;
+        } else {
+            vertexResponse = OCRBot.vertexResponse;
+        }
+
+        JSONObject json = new JSONObject(vertexResponse.replace("```json", "").replace("```", ""));
+        String appayload = json.getJSONArray("candidates").getJSONObject(0).getJSONObject("content")
+                .getJSONArray("parts").getJSONObject(0).getString("text");
+        JSONObject vertex_payload = new JSONObject(appayload);
+        System.out.println(vertex_payload);
+
+        String vendorcode = vertex_payload.getString("vendor_code");
+        String vendorNo = vertex_payload.getString("Vendor_No");
+        String suppliersRef = vertex_payload.getString("supplier's_Ref");
+
+        Set<String> uniqueValues = new HashSet<>();
+
+        if (!vendorcode.isEmpty()) {
+            uniqueValues.add(vendorcode.replaceAll("[^0-9]", ""));
+        }
+        if (!vendorNo.isEmpty()) {
+            uniqueValues.add(vendorNo.replaceAll("[^0-9]", ""));
+        }
+        if (!suppliersRef.isEmpty()) {
+            uniqueValues.add(suppliersRef.replaceAll("[^0-9]", ""));
+        }
+
+        List<String> uniqueValuesList = new ArrayList<>(uniqueValues);
+        if (uniqueValuesList.size() == 1) {
+            System.out.println("Vendor code found in Invoice : " + uniqueValuesList.get(0));
+            System.out.println("Vendor code found on GSTIN : " + rowset);
+            for (int i = 0; i < rowset.length(); i++) {
+                JSONObject firstRow = rowset.getJSONObject(i);
+                System.out.println(uniqueValuesList.get(0).contains(firstRow.get("F75I210_AN8").toString()));
+                if (uniqueValuesList.get(0).contains(firstRow.get("F75I210_AN8").toString())) {
+                    return firstRow.optInt("F75I210_AN8");
+                }
+            }
+        }
+        JSONObject firstRow = rowset.getJSONObject(0);
+        return firstRow.optInt("F75I210_AN8");
+    }
+
+    public static int getAddressBookNumber(String jsonResponse, String table) throws IOException {
         JSONObject root = new JSONObject(jsonResponse);
         System.out.println(root);
-        JSONObject fs_DATABROWSE_F0006 = root.getJSONObject("fs_DATABROWSE_"+table);
+        JSONObject fs_DATABROWSE_F0006 = root.getJSONObject("fs_DATABROWSE_" + table);
         JSONObject data = fs_DATABROWSE_F0006.getJSONObject("data");
         JSONObject gridData = data.getJSONObject("gridData");
         JSONArray rowset = gridData.getJSONArray("rowset");
 
-        if (rowset.length() > 0) {
+        System.out.println(rowset);
+
+        if (rowset.length() == 1) {
             JSONObject firstRow = rowset.getJSONObject(0);
-            return firstRow.optInt(table+"_AN8");
+            return firstRow.optInt(table + "_AN8");
+        } else if (rowset.length() > 1) {
+            return getInvoiceVendorCode(rowset,"PAN");
         }
         return 0; // No data or no F75I210_AN8 value found
     }
 
 }
-// OERLIKON BALZERS COATING INDIA PVT. LTD.,ramakrishna ,tube investement 
+// OERLIKON BALZERS COATING INDIA PVT. LTD.,ramakrishna ,tube investement
