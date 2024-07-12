@@ -2,6 +2,8 @@ package BOT;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import Config.ConfigurationManager;
+
 import java.io.BufferedReader;
 import java.io.DataOutputStream;
 import java.io.InputStreamReader;
@@ -12,7 +14,6 @@ import java.nio.file.Paths;
 
 import java.net.URL;
 import java.util.Base64;
-import Config.ConfigurationManager;
 
 
 

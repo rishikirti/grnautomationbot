@@ -1,0 +1,15 @@
+Functions\APBackendAPICall.class
+BOT\DocumentAI.class
+Functions\OtherFunctions.class
+BOT\Vertex\VertexAIDocument.class
+Config\SendMail$1.class
+Config\SendMail.class
+Functions\REGEXFunctions.class
+BOT\OCR_Sample.class
+Functions\OCRFunctions.class
+BOT\CallASN.class
+BOT\STOT\STOT.class
+BOT\Vertex\VertexAIPDF.class
+Functions\JDEFunctions.class
+Config\ConfigurationManager.class
+BOT\OCRBot.class

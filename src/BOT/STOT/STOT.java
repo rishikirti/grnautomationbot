@@ -6,15 +6,11 @@ import java.util.Date;
 import java.text.ParseException;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import Functions.*;
 
 import Config.ConfigurationManager;
+import Functions.*;
 
 public class STOT {
-    public static void main(String args[]) {
-
-    }
-
     public static String processSTOT(JSONObject ShipTo_Object, JSONObject Supplier_Object, String file_name,
             String ocr_string) throws Exception {
         String GateNumber = null;

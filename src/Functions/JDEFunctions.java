@@ -46,7 +46,7 @@ public class JDEFunctions {
             String RSBBU = "";
             if (!gstinList.isEmpty() && gstinList.size() == 1) {
                 for (String gstin : gstinList) {
-                    // GSTIN = gstin;
+                    GSTIN = gstin;
                 }
             } else if (!gstinList.isEmpty() && gstinList.size() > 1) {
                 System.out.println("More than 1 GSTIN Found, Calling Vertex AI for vendor GSTIN.");
@@ -71,7 +71,7 @@ public class JDEFunctions {
             }
             if (!cinList.isEmpty()) {
                 for (String cin : cinList) {
-                    // CIN = cin;
+                    CIN = cin;
                     break;
                 }
             }

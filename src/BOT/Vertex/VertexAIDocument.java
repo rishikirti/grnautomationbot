@@ -7,10 +7,7 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URL;
-import java.nio.file.DirectoryNotEmptyException;
 import java.nio.file.Files;
-import java.nio.file.NoSuchFileException;
-import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Base64;
 
@@ -21,7 +18,6 @@ import org.json.JSONTokener;
 
 import BOT.DocumentAI;
 import Config.ConfigurationManager;
-
 import Functions.OtherFunctions;
 
 public class VertexAIDocument {
