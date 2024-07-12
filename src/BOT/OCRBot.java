@@ -6,6 +6,9 @@ import org.json.JSONObject;
 import BOT.STOT.STOT;
 import BOT.Vertex.VertexAIDocument;
 import Config.ConfigurationManager;
+import Config.SendMail;
+import Functions.*;
+
 import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -13,14 +16,18 @@ import java.util.Date;
 import java.io.*;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import Config.SendMail;
-
-import Functions.*;
 
 public class OCRBot {
 
     public static String vertexResponse = "";
     public static void main(String[] args) throws Exception {
+        if (args.length > 0) {
+            System.out.println("Arguments passed to the program: "+args[0]);
+            ConfigurationManager.setPropertyFileName(args[0]);
+        } else {
+            System.out.println("No arguments were passed to the program.");
+            ConfigurationManager.setPropertyFileName("DV");   
+        }
         
         String full_source_file_path = "";
         String sourceFolderPath = "";

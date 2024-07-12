@@ -5,11 +5,22 @@ import java.util.Properties;
 
 public class ConfigurationManager {
     private static Properties properties = new Properties();
+    private static String propertyFileName = "_config.properties";
 
-    static {
+    public static void setPropertyFileName(String fileName) {
+        propertyFileName = fileName+propertyFileName;
+        System.out.println("Property file set to: " + propertyFileName);
+        loadProperties();
+    }
+
+    private static void loadProperties() {
         try {
-            InputStream inputStream = ConfigurationManager.class.getClassLoader().getResourceAsStream("config.properties");
-            properties.load(inputStream);
+            InputStream inputStream = ConfigurationManager.class.getClassLoader().getResourceAsStream(propertyFileName);
+            if (inputStream != null) {
+                properties.load(inputStream);
+            } else {
+                System.out.println("Property file '" + propertyFileName + "' not found in the classpath.");
+            }
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -66,9 +77,11 @@ public class ConfigurationManager {
     public static String getOCRURL() {
         return properties.getProperty("OCRURL");
     }
+
     public static String getEmail() {
         return properties.getProperty("Email");
     }
+
     public static String getEmailPassword() {
         return properties.getProperty("EmailPassword");
     }

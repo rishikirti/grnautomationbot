@@ -21,7 +21,6 @@ import org.json.JSONTokener;
 
 import BOT.DocumentAI;
 import Config.ConfigurationManager;
-
 import Functions.OtherFunctions;
 
 public class VertexAIPDF {

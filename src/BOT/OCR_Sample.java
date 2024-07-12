@@ -4,8 +4,8 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import BOT.Vertex.VertexAIDocument;
-import BOT.Vertex.VertexAIPDF;
 import Config.ConfigurationManager;
+import Functions.*;
 
 import java.io.IOException;
 import java.sql.Connection;
@@ -17,7 +17,6 @@ import java.util.*;
 import java.text.SimpleDateFormat;
 import java.io.File;
 import org.apache.pdfbox.pdmodel.PDDocument;
-import Functions.*;
 
 public class OCR_Sample {
 
@@ -620,64 +619,4 @@ public class OCR_Sample {
         }
         return null;
     }
-
-
-
-    // public static String extractVehicleNumber(String input) {
-    //     // Regular expression pattern for Indian vehicle numbers
-    //     input = input.replaceAll("\\s+", "");
-    //     String regex = "(?i)[A-Z]{2}\\d{1,2}[A-Z]{2}\\d{4}";
-
-    //     Pattern pattern = Pattern.compile(regex);
-    //     Matcher matcher = pattern.matcher(input);
-        
-    //     if (matcher.find()) {
-    //         String found = matcher.group();
-    //         // Check if the found vehicle number has a length between 10 and 12
-    //         if (found.length() >= 2 && found.length() <= 11) {
-    //             return found;
-    //         }
-    //     }
-        
-    //     return null; // No valid vehicle number found
-    // }
-    
-
-    
- 
-     // public static JSONObject getAddressBookObj(String GSTIN, String OCR_String) throws Exception {
-     //     String payload = "table/F75I210?$filter=F75I210.I75ECCN EQ " + GSTIN + "&$field=F75I210.AN8";
-     //     JSONObject addressBook_obj = new JSONObject();
-     //     int f0101_an8 = 0;
-     //     if (GSTIN != null && !GSTIN.trim().isEmpty()) {
-     //         String jsonResponse = JDEFunctions.sendJDEGetRequest("http://192.168.50.158:8075/jderest/v2/dataservice/" + payload, "JDE");
-     //         f0101_an8 = getAddressBookNumber(jsonResponse);
-     //     }
-     //     if (f0101_an8 > 0) {
-     //         addressBook_obj = JDEFunctions.getAddressBookObjJDE(f0101_an8, GSTIN);
-     //         return addressBook_obj;
-     //     } else {
-     //         String cin = REGEXFunctions.findCINNumber(OCR_String);
-     //         if (cin != null) {
-     //             System.out.println("Found CIN: " + cin);
-     //             String payload_cin = "table/F75I210?$filter=F75I210.I75ORAC EQ " + cin
-     //                     + "&$field=F75I210.AN8|F75I210.I75ECCN";
-     //             String jsonResponse_cin = JDEFunctions.sendJDEGetRequest(
-     //                     "http://192.168.50.158:8075/jderest/v2/dataservice/" + payload_cin, "JDE");
-     //             int f0101_an8_cin = getAddressBookNumber(jsonResponse_cin);
-     //             System.out.println(f0101_an8_cin);
-     //             String addressBookGSTIN = getAddressBookGSTINJDE(jsonResponse_cin);
-     //             System.out.println(addressBookGSTIN);
-     //             addressBook_obj = JDEFunctions.getAddressBookObjJDE(f0101_an8_cin, addressBookGSTIN);
-     //             return addressBook_obj;
-     //         } else {
-     //             System.out.println("CIN not found in the input string.");
-     //         }
-     //     }
-     //     return null;
-     // }
- 
-     
-
-
 }

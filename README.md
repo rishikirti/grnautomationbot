@@ -1,2 +1,0 @@
-# grnautomationbot
-GRN Automation Bot
