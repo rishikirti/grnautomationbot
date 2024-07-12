@@ -46,7 +46,7 @@ public class JDEFunctions {
             String RSBBU = "";
             if (!gstinList.isEmpty() && gstinList.size() == 1) {
                 for (String gstin : gstinList) {
-                    GSTIN = gstin;
+                    // GSTIN = gstin;
                 }
             } else if (!gstinList.isEmpty() && gstinList.size() > 1) {
                 System.out.println("More than 1 GSTIN Found, Calling Vertex AI for vendor GSTIN.");
@@ -181,8 +181,7 @@ public class JDEFunctions {
                         payload_pan = "table/F75I211?$filter=F75I211.YPN1 CONTAINS " + PAN + "&$field=F75I211.AN8";
                         table = "F75I211";
                     }
-                    String jsonResponse_pan = sendJDEGetRequest(
-                            ConfigurationManager.getOrchURL() + "/jderest/v2/dataservice/" + payload_pan, "JDE");
+                    String jsonResponse_pan = sendJDEGetRequest(ConfigurationManager.getOrchURL() + "/jderest/v2/dataservice/" + payload_pan, "JDE");
                     int f0101_an8_pan = getAddressBookNumber(jsonResponse_pan, table);
                     if (f0101_an8_pan != 0 || i == 1) {
                         addressBook_obj = getAddressBookObjJDE(f0101_an8_pan, GSTIN);
@@ -273,10 +272,6 @@ public class JDEFunctions {
             // Define the URL
             url = url + "/dataservice/table/F75I210?%24filter=F75I210.AN8 EQ " + an8 + "&field=F75I210.I75ECCN";
             System.out.println(url);
-
-            // Create the HttpURLConnection
-            // String username = "GSKIRTI1";
-            // String password = "Pernod@24";
             String username = ConfigurationManager.orchUsername();
             String password = ConfigurationManager.orchPassword();
             HttpURLConnection connection = (HttpURLConnection) new URL(url).openConnection();
@@ -489,9 +484,7 @@ public class JDEFunctions {
             }
         }
         if (GSTIN.isEmpty()) {
-            GSTIN = JDEFunctions.getGSTINByVendorCode(ConfigurationManager.getOrchURL() + "/jderest/v2",
-                    mappedJsonAddressBook.getInt("AddressBookCode"));
-            mappedJsonAddressBook.put("GSTIN", GSTIN);
+            GSTIN = JDEFunctions.getGSTINByVendorCode(ConfigurationManager.getOrchURL() + "/jderest/v2",mappedJsonAddressBook.getInt("AddressBookCode")); mappedJsonAddressBook.put("GSTIN", GSTIN);
         }
 
         System.out.println(mappedJsonAddressBook);
@@ -547,60 +540,26 @@ public class JDEFunctions {
             JSONObject firstRow = rowset.getJSONObject(0);
             return firstRow.optInt("F75I210_AN8");
         } else if (rowset.length() > 1) {
-            System.out.println();
+            return getInvoiceVendorCode(rowset,"GSTIN");
+        }
+        return 0; // No data or no F75I210_AN8 value found
+    }
 
-             return getInvoiceVendorCode(rowset,"GSTIN");
+    public static int getAddressBookNumber(String jsonResponse, String table) throws IOException {
+        JSONObject root = new JSONObject(jsonResponse);
+        System.out.println(root);
+        JSONObject fs_DATABROWSE_F0006 = root.getJSONObject("fs_DATABROWSE_" + table);
+        JSONObject data = fs_DATABROWSE_F0006.getJSONObject("data");
+        JSONObject gridData = data.getJSONObject("gridData");
+        JSONArray rowset = gridData.getJSONArray("rowset");
 
-            // String vertexResponse = "";
-            // if (OCRBot.vertexResponse.equals("")) {
-            // vertexResponse =
-            // VertexAIDocument.VertexAIPostRequest(full_pdf_path).replace("\\\"null\\\"",
-            // "\\\"\\\"").replace("null", "\\\"\\\"");
-            // OCRBot.vertexResponse = vertexResponse;
-            // } else {
-            // vertexResponse = OCRBot.vertexResponse;
-            // }
+        System.out.println(rowset);
 
-            // JSONObject json = new JSONObject(vertexResponse.replace("```json",
-            // "").replace("```", ""));
-            // String appayload =
-            // json.getJSONArray("candidates").getJSONObject(0).getJSONObject("content").getJSONArray("parts").getJSONObject(0).getString("text");
-            // JSONObject vertex_payload = new JSONObject(appayload);
-            // System.out.println(vertex_payload);
-
-            // String vendorcode = vertex_payload.getString("vendor_code");
-            // String vendorNo = vertex_payload.getString("Vendor_No");
-            // String suppliersRef = vertex_payload.getString("supplier's_Ref");
-
-            // Set<String> uniqueValues = new HashSet<>();
-
-            // if (!vendorcode.isEmpty()) {
-            // uniqueValues.add(vendorcode.replaceAll("[^0-9]", ""));
-            // }
-            // if (!vendorNo.isEmpty()) {
-            // uniqueValues.add(vendorNo.replaceAll("[^0-9]", ""));
-            // }
-            // if (!suppliersRef.isEmpty()) {
-            // uniqueValues.add(suppliersRef.replaceAll("[^0-9]", ""));
-            // }
-
-            // List<String> uniqueValuesList = new ArrayList<>(uniqueValues);
-            // if (uniqueValuesList.size() == 1) {
-            // System.out.println("Vendor code found in Invoice :
-            // "+uniqueValuesList.get(0));
-            // System.out.println("Vendor code found on GSTIN : "+rowset);
-            // for (int i = 0; i < rowset.length(); i++) {
-            // JSONObject firstRow = rowset.getJSONObject(i);
-            // System.out.println(uniqueValuesList.get(0).contains(firstRow.get("F75I210_AN8").toString()));
-            // if (uniqueValuesList.get(0).contains(firstRow.get("F75I210_AN8").toString()))
-            // {
-            // return firstRow.optInt("F75I210_AN8");
-            // }
-            // }
-            // }
-            // JSONObject firstRow = rowset.getJSONObject(0);
-            // return firstRow.optInt("F75I210_AN8");
-
+        if (rowset.length() == 1) {
+            JSONObject firstRow = rowset.getJSONObject(0);
+            return firstRow.optInt(table + "_AN8");
+        } else if (rowset.length() > 1) {
+            return getInvoiceVendorCode(rowset,"PAN");
         }
         return 0; // No data or no F75I210_AN8 value found
     }
@@ -610,16 +569,14 @@ public class JDEFunctions {
 
         String vertexResponse = "";
         if (OCRBot.vertexResponse.equals("")) {
-            vertexResponse = VertexAIDocument.VertexAIPostRequest(full_pdf_path).replace("\\\"null\\\"", "\\\"\\\"")
-                    .replace("null", "\\\"\\\"");
+            vertexResponse = VertexAIDocument.VertexAIPostRequest(full_pdf_path).replace("\\\"null\\\"", "\\\"\\\"").replace("null", "\\\"\\\"");
             OCRBot.vertexResponse = vertexResponse;
         } else {
             vertexResponse = OCRBot.vertexResponse;
         }
 
         JSONObject json = new JSONObject(vertexResponse.replace("```json", "").replace("```", ""));
-        String appayload = json.getJSONArray("candidates").getJSONObject(0).getJSONObject("content")
-                .getJSONArray("parts").getJSONObject(0).getString("text");
+        String appayload = json.getJSONArray("candidates").getJSONObject(0).getJSONObject("content").getJSONArray("parts").getJSONObject(0).getString("text");
         JSONObject vertex_payload = new JSONObject(appayload);
         System.out.println(vertex_payload);
 
@@ -654,25 +611,4 @@ public class JDEFunctions {
         JSONObject firstRow = rowset.getJSONObject(0);
         return firstRow.optInt("F75I210_AN8");
     }
-
-    public static int getAddressBookNumber(String jsonResponse, String table) throws IOException {
-        JSONObject root = new JSONObject(jsonResponse);
-        System.out.println(root);
-        JSONObject fs_DATABROWSE_F0006 = root.getJSONObject("fs_DATABROWSE_" + table);
-        JSONObject data = fs_DATABROWSE_F0006.getJSONObject("data");
-        JSONObject gridData = data.getJSONObject("gridData");
-        JSONArray rowset = gridData.getJSONArray("rowset");
-
-        System.out.println(rowset);
-
-        if (rowset.length() == 1) {
-            JSONObject firstRow = rowset.getJSONObject(0);
-            return firstRow.optInt(table + "_AN8");
-        } else if (rowset.length() > 1) {
-            return getInvoiceVendorCode(rowset,"PAN");
-        }
-        return 0; // No data or no F75I210_AN8 value found
-    }
-
 }
-// OERLIKON BALZERS COATING INDIA PVT. LTD.,ramakrishna ,tube investement
