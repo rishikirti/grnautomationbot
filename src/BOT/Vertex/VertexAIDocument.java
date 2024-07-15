@@ -13,6 +13,7 @@ import java.util.Base64;
 
 
 import org.json.JSONArray;
+import org.json.JSONException;
 import org.json.JSONObject;
 import org.json.JSONTokener;
 
@@ -40,7 +41,7 @@ public class VertexAIDocument {
     //     sendToVertexAI(jsonObject,"C:\\Users\\shubham.nagar\\Desktop\\Workspace\\RSB\\grnautomationbot\\invoices\\Processed\\06-Jul-2024\\IG12010-23024821.pdf",jsonObject1.toString());
     // }
 
-    public static JSONObject sendToVertexAI(JSONObject vision_payload,String pdf_file_name,String vertexResponse) throws IOException{
+    public static JSONObject sendToVertexAI(JSONObject vision_payload,String pdf_file_name,String vertexResponse) throws JSONException, Exception{
 
                     String vertex_response = "";
                     if (vertexResponse.equals("")) {
@@ -65,7 +66,7 @@ public class VertexAIDocument {
                         vision_payload.put("invoice_number", vertex_payload.getString("Fetch_Invoice_No_or_invoice_number_or_bill_No_Not_Reference_Number").replaceAll("[^a-zA-Z0-9-/]", ""));
                     }
                     
-                    vision_payload.put("invoice_date", OtherFunctions.getDateFormatted(vertex_payload.getString("invoice_date")));
+                    vision_payload.put("invoice_date", OtherFunctions.getFormattedInvoiceDate(vertex_payload.getString("invoice_date"),vision_payload.getString("vendor_code")));
                     
                     JSONObject vat = vertex_payload.getJSONObject("vat");
                     if (vat.get("igst_rate").equals(null) && vat.get("igst_amount").equals(null)) {                        

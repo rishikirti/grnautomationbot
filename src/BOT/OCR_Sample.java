@@ -126,7 +126,7 @@ public class OCR_Sample {
                                 } else if (label.equalsIgnoreCase("invoice_number")) {
                                     VendorInvoice_Info.put("Invoice_Number", (description));
                                 } else if (label.equalsIgnoreCase("invoice_date")) {
-                                    VendorInvoice_Info.put("Invoice_Date", OtherFunctions.getDateFormatted(description));
+                                    VendorInvoice_Info.put("Invoice_Date", OtherFunctions.getFormattedInvoiceDate(description,vendorCode));
                                 } else if (label.equalsIgnoreCase("PO_DATE")) {
                                     VendorInvoice_Info.put("PO_Date", OtherFunctions.getDateFormatted(description));
                                 } else if (label.equalsIgnoreCase("vehicle_nbr")) {
@@ -205,7 +205,7 @@ public class OCR_Sample {
                                 } else if (label.equalsIgnoreCase("invoice_number")) {
                                     VendorInvoice_Info.put("Invoice_Number", description_2);
                                 } else if (label.equalsIgnoreCase("invoice_date")) {
-                                    VendorInvoice_Info.put("Invoice_Date", OtherFunctions.getDateFormatted(description_2));
+                                    VendorInvoice_Info.put("Invoice_Date", OtherFunctions.getFormattedInvoiceDate(description_2,vendorCode));
                                 } else if (label.equalsIgnoreCase("PO_DATE")) {
                                     VendorInvoice_Info.put("PO_Date", OtherFunctions.getDateFormatted(description_2));
                                 } else if (label.equalsIgnoreCase("vehicle_nbr")) {

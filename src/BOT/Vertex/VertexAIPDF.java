@@ -16,6 +16,7 @@ import java.util.Base64;
 
 
 import org.json.JSONArray;
+import org.json.JSONException;
 import org.json.JSONObject;
 import org.json.JSONTokener;
 
@@ -45,7 +46,7 @@ public class VertexAIPDF {
     //     sendToVertexAI(jsonObject,"C:\\Users\\shubham.nagar\\Desktop\\Workspace\\RSB\\grnautomationbot\\invoices\\642c2c74-2dfe.pdf");
     // }
 
-    public static JSONObject sendToVertexAI(JSONObject vision_payload,String pdf_file_name,String vertexResponse) throws IOException{
+    public static JSONObject sendToVertexAI(JSONObject vision_payload,String pdf_file_name,String vertexResponse) throws JSONException, Exception{
 
                     String vertex_response = "";
                     if (vertexResponse.equals("")) {
@@ -69,7 +70,7 @@ public class VertexAIPDF {
                         vision_payload.put("invoice_number", vertex_payload.getString("Fetch_Invoice_No._or_invoice_number_Not _Reference_Number").replaceAll("[^a-zA-Z0-9-/]", ""));
                     }
                     
-                    vision_payload.put("invoice_date", OtherFunctions.getDateFormatted(vertex_payload.getString("invoice_date")));
+                    vision_payload.put("invoice_date", OtherFunctions.getFormattedInvoiceDate(vertex_payload.getString("invoice_date"),vision_payload.getString("vendor_code")));
                     
                     if (vertex_payload.get("igst_percentage").equals(null) && vertex_payload.get("igst_amount").equals(null)) {                        
                         vertex_payload.put("igst_percentage", "");

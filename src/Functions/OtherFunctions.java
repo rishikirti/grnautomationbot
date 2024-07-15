@@ -19,6 +19,8 @@ import java.util.Base64;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import Config.ConfigurationManager;
+
 
 public class OtherFunctions {
 
@@ -65,6 +67,36 @@ public class OtherFunctions {
         inputFormatters.add(DateTimeFormatter.ofPattern("dd.MM.yy"));
         inputFormatters.add(DateTimeFormatter.ofPattern("yy.MM.dd"));
         inputFormatters.add(DateTimeFormatter.ofPattern("d MMMM yyyy"));
+
+        DateTimeFormatter outputFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+
+        LocalDate date = null;
+        for (DateTimeFormatter formatter : inputFormatters) {
+            try {
+                date = LocalDate.parse(date_input, formatter);
+                break;
+            } catch (Exception e) {
+            }
+        }
+
+        if (date != null) {
+            String formattedDate = date.format(outputFormatter);
+            return formattedDate;
+        } else {
+            return date_input;
+        }
+    }
+    
+    public static List<DateTimeFormatter> inputFormatters = new ArrayList<>();
+    public static String getFormattedInvoiceDate(String date_input,String vendorCode) throws Exception {
+        
+        if (inputFormatters.size() == 0) {
+            String jsonResponse = JDEFunctions.sendJDEGetRequest(ConfigurationManager.getBaseUrl()+"/ap_automation_backend/ocrtraining/get?supplier="+vendorCode+"&template=Template_1", "Backend");
+            JSONArray res = new JSONArray(jsonResponse);
+            System.out.println("Date format saved in Database : "+res.getJSONObject(0).getString("date_formate"));
+            inputFormatters.add(DateTimeFormatter.ofPattern(res.getJSONObject(0).getString("date_formate"))); // New format "23-Aug-11"
+        }
+        
 
         DateTimeFormatter outputFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
