@@ -94,7 +94,8 @@ public class REGEXFunctions {
     public static List<String> extractRSBVendorCode(String ocrText) {
         String[] patterns = {
             "\\[Shipped From/Place of Supply\\][\\s\\S]*?Code\\s*:?\\s*(\\d+)",
-            "Code:?\\s*(\\d+)\\s*\\[Shipped From/Place of Supply\\]"
+            "Code:?\\s*(\\d+)\\s*\\[Shipped From/Place of Supply\\]",
+             "Code\\s*:?\\s*(\\d+)\\s*\\.\\s*\\[Shipped From/Place of Supply\\]"
             // "Code:?\\s*(\\d+)" 
         };
         Set<String> uniqueRSBBUs = new HashSet<>();
@@ -136,19 +137,26 @@ public class REGEXFunctions {
         return value;
     }
 
-    public static String extractInvoiceNumber1(String text) {
-        // Regular expression to extract the invoice number
-        String pattern = "Invoice#\\s*\\[Consignor/Consignee Information\\]\\s*(\\d+)";
-        // Compile the pattern
-        Pattern r = Pattern.compile(pattern);
+    
+    public static String extractInvoiceNumber1(String ocr_scan) {
+        String[] patterns = {
+            "RI Invoice#\\s*\\[Consignor/Consignee Information\\]\\s*(\\d+)",
+            "Invoice#\\s*(\\d{6,8})\\s*",
+        };
 
-        // Create a matcher object
-        Matcher m = r.matcher(text);
-        if (m.find()) {
-            return m.group(1);
-        } else {
-            return null;
+        String invoiceNumber = null;
+        for (String rsbBUPattern : patterns) {
+            Pattern pattern = Pattern.compile(rsbBUPattern);
+            Matcher matcher = pattern.matcher(ocr_scan);
+            
+            if (matcher.find()) {
+                invoiceNumber = matcher.group(1);
+                if (invoiceNumber !=null) {
+                    break;
+                }
+            }
         }
+        return invoiceNumber;
     }
 
     public static String extractCustomerPODateValue(String ocr_scan) {

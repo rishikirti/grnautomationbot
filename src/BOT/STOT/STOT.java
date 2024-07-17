@@ -17,14 +17,14 @@ public class STOT {
         String vendorInvoiceNumber = REGEXFunctions.extractInvoiceNumber(ocr_string, "\\b24\\d{8}(?!\\s*OT)\\b");
         
         if (vendorInvoiceNumber == null) {
-            // vendorInvoiceNumber = REGEXFunctions.extractInvoiceNumber(ocr_string,//
-            // "Invoice #\\s*(\\d+)");
             vendorInvoiceNumber = REGEXFunctions.extractInvoiceNumber(ocr_string, "Invoice #\\s*(\\d{6,8})\\s*");
             if (vendorInvoiceNumber == null) {
                 vendorInvoiceNumber = REGEXFunctions.extractInvoiceNumber1(ocr_string);
             }
-            vendorInvoiceNumber = vendorInvoiceNumber.replace("Invoice # ", "").replaceAll("\"|\n", "").replace(" ","");
-            vendorInvoiceNumber = vendorInvoiceNumber.replaceAll("[^\\d]", "");
+            if (vendorInvoiceNumber != null) {
+                vendorInvoiceNumber = vendorInvoiceNumber.replace("Invoice # ", "").replaceAll("\"|\n", "").replace(" ","");
+                vendorInvoiceNumber = vendorInvoiceNumber.replaceAll("[^\\d]", "");
+            }
         }
         
        
