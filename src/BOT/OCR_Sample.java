@@ -269,11 +269,7 @@ public class OCR_Sample {
 
                     if (flag_for_GSTIN) {
 
-                        if (!REGEXFunctions.getGSTIN_Number(supplier_gstin).isEmpty()) {
-                            // Supplier_Obj=
-                            // getAddressBookObj(getGSTIN_Number(supplier_gstin),jsonArray.getJSONObject(0).optString("description"));
-                            Supplier_Obj = Supplier_Object;
-                        }
+                        Supplier_Obj = Supplier_Object;
                         System.out.println(Supplier_Obj);
                         BillTo_Obj = ShipToObj;
                         
