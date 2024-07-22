@@ -7,6 +7,8 @@ import java.text.ParseException;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import BOT.OCRBot;
+import BOT.Vertex.VertexAIDocument;
 import Config.ConfigurationManager;
 import Functions.*;
 
@@ -22,11 +24,11 @@ public class STOT {
             vendorInvoiceNumber = vendorInvoiceNumber.replace("Invoice # ", "").replaceAll("\"|\n", "").replace(" ","");
             vendorInvoiceNumber = vendorInvoiceNumber.replaceAll("[^\\d]", "");
         }
-      
+        
+        System.out.println("==" + vendorInvoiceNumber + "==");
         
        
         
-        System.out.println("==" + vendorInvoiceNumber.replaceAll("Invoice#", "") + "==");
 
         String poDateValue = REGEXFunctions.extractCustomerPODateValue(ocr_string);
         if (poDateValue == null) {
@@ -46,6 +48,24 @@ public class STOT {
             String[] parts = poDateValue.split("/");
             poNumber = parts[0];
             type = parts[1];
+        }
+
+        if (!poNumber.equals("") && vendorInvoiceNumber == null) {
+            System.out.println("Invoice Number Not Found With REGEX Calling Vertex AI");
+            String vertexResponse = "";
+            if (OCRBot.vertexResponse.equals("")) {
+                vertexResponse = VertexAIDocument.VertexAIPostRequest(file_name).replace("\\\"null\\\"", "\\\"\\\"").replace("null", "\\\"\\\"");
+                OCRBot.vertexResponse = vertexResponse;
+            } else {
+                vertexResponse = OCRBot.vertexResponse;
+            }
+
+            JSONObject json = new JSONObject(vertexResponse.replace("```json", "").replace("```", ""));
+            String appayload = json.getJSONArray("candidates").getJSONObject(0).getJSONObject("content").getJSONArray("parts").getJSONObject(0).getString("text");
+            JSONObject vertex_payload = new JSONObject(appayload);
+
+            System.out.println("STOT Invoice Number found with vertex : " + vertex_payload.getString("Fetch_Invoice_No_or_invoice_number_or_bill_No_Not_Reference_Number"));
+            vendorInvoiceNumber = vertex_payload.getString("Fetch_Invoice_No_or_invoice_number_or_bill_No_Not_Reference_Number");
         }
 
         String apiUrl_JDE = ConfigurationManager.getOrchURL();
