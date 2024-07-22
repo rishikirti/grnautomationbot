@@ -11,21 +11,18 @@ import Config.ConfigurationManager;
 import Functions.*;
 
 public class STOT {
-    public static String processSTOT(JSONObject ShipTo_Object, JSONObject Supplier_Object, String file_name,
-            String ocr_string) throws Exception {
+    public static String processSTOT(JSONObject ShipTo_Object, JSONObject Supplier_Object, String file_name, String ocr_string) throws Exception {
         String GateNumber = null;
-        String vendorInvoiceNumber = REGEXFunctions.extractInvoiceNumber(ocr_string, "\\b24\\d{8}(?!\\s*OT)\\b");
-        
+        String vendorInvoiceNumber = REGEXFunctions.extractInvoiceNumber(ocr_string, "Invoice #\\s*(\\d{6,8})\\s*");        
+
         if (vendorInvoiceNumber == null) {
-            vendorInvoiceNumber = REGEXFunctions.extractInvoiceNumber(ocr_string, "Invoice #\\s*(\\d{6,8})\\s*");
-            if (vendorInvoiceNumber == null) {
-                vendorInvoiceNumber = REGEXFunctions.extractInvoiceNumber1(ocr_string);
-            }
-            if (vendorInvoiceNumber != null) {
-                vendorInvoiceNumber = vendorInvoiceNumber.replace("Invoice # ", "").replaceAll("\"|\n", "").replace(" ","");
-                vendorInvoiceNumber = vendorInvoiceNumber.replaceAll("[^\\d]", "");
-            }
+            vendorInvoiceNumber = REGEXFunctions.extractInvoiceNumber1(ocr_string);
         }
+        if (vendorInvoiceNumber != null) {
+            vendorInvoiceNumber = vendorInvoiceNumber.replace("Invoice # ", "").replaceAll("\"|\n", "").replace(" ","");
+            vendorInvoiceNumber = vendorInvoiceNumber.replaceAll("[^\\d]", "");
+        }
+      
         
        
         
