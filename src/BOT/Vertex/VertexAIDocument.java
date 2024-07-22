@@ -189,7 +189,8 @@ public class VertexAIDocument {
                         blankobj.put("quantity", lineItem.getString("quantity_or_QTY").replaceAll("[^\\d.]", ""));
                         Double line_weight = 0.0;
                         if(!lineItem.getString("quantity_or_QTY").isEmpty()){
-                            line_weight=Double.parseDouble(lineItem.getString("quantity_or_QTY").replaceAll("[^\\d.]", ""));
+                            System.out.println(lineItem.getString("quantity_or_QTY").replaceAll("[^\\d.]+|\\.(?!\\d)", ""));
+                            line_weight=Double.parseDouble(lineItem.getString("quantity_or_QTY").replaceAll("[^\\d.]+|\\.(?!\\d)", ""));
                         }
 
                         total_line_weight[0] = total_line_weight[0] + line_weight;

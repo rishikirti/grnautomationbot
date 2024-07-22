@@ -9,6 +9,7 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import Config.ConfigurationManager;
 
 public class REGEXFunctions {
     public static List<String> extractGSTINs(String ocrText) {
@@ -19,7 +20,7 @@ public class REGEXFunctions {
         Set<String> uniqueGSTINs = new HashSet<>();
 
         while (matcher.find()) {
-            if (!matcher.group().contains("AABCR3925R")){
+            if (!matcher.group().contains(ConfigurationManager.getPlantGSTIN())){
                 uniqueGSTINs.add(matcher.group());
             }
 

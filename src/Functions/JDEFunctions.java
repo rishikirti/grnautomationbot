@@ -52,22 +52,26 @@ public class JDEFunctions {
                 System.out.println("More than 1 GSTIN Found, Calling Vertex AI for vendor GSTIN.");
                 String vertexResponse = "";
                 if (OCRBot.vertexResponse.equals("")) {
-                    vertexResponse = VertexAIDocument.VertexAIPostRequest(full_pdf_path)
-                            .replace("\\\"null\\\"", "\\\"\\\"").replace("null", "\\\"\\\"");
+                    vertexResponse = VertexAIDocument.VertexAIPostRequest(full_pdf_path).replace("\\\"null\\\"", "\\\"\\\"").replace("null", "\\\"\\\"");
                     OCRBot.vertexResponse = vertexResponse;
                 } else {
                     vertexResponse = OCRBot.vertexResponse;
                 }
 
                 JSONObject json = new JSONObject(vertexResponse.replace("```json", "").replace("```", ""));
-                String appayload = json.getJSONArray("candidates").getJSONObject(0).getJSONObject("content")
-                        .getJSONArray("parts").getJSONObject(0).getString("text");
+                String appayload = json.getJSONArray("candidates").getJSONObject(0).getJSONObject("content").getJSONArray("parts").getJSONObject(0).getString("text");
                 JSONObject vertex_payload = new JSONObject(appayload);
 
                 System.out.println("GSTIN found with vertex : " + vertex_payload.getString("supplier_tax_id"));
-                if (!vertex_payload.getString("supplier_tax_id").contains("AABCR3925R")) {
-                    GSTIN = vertex_payload.getString("supplier_tax_id");
+                if (vertex_payload.getString("bill_to_tax_id").contains("AABCR3925R") && !vertex_payload.getString("bill_to_tax_id").contains(ConfigurationManager.getPlantGSTIN())) {
+                    System.out.println("Error: Bill To GSTIN Not belongs to this UNIT: " + vertex_payload.getString("bill_to_tax_id"));
+                    return supplierObj.put("Error", "Error: Bill To GSTIN Not belongs to this UNIT!");
+                }else{
+                    if (!vertex_payload.getString("supplier_tax_id").contains("AABCR3925R")) {
+                        GSTIN = vertex_payload.getString("supplier_tax_id");
+                    }
                 }
+
             }
             if (!cinList.isEmpty()) {
                 for (String cin : cinList) {

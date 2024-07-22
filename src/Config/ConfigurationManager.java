@@ -85,4 +85,8 @@ public class ConfigurationManager {
     public static String getEmailPassword() {
         return properties.getProperty("EmailPassword");
     }
+    
+    public static String getPlantGSTIN() {
+        return properties.getProperty("PlantGSTIN");
+    }
 }
