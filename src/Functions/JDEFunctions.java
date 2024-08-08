@@ -40,6 +40,14 @@ public class JDEFunctions {
             List<String> cinList = REGEXFunctions.extractCINNumber(ocr_String);
             List<String> panList = REGEXFunctions.extractPANNumber(ocr_String.replace(" ", ""));
             List<String> rsbBuList = REGEXFunctions.extractRSBVendorCode(ocr_string_final);
+
+            // for (int i = 0; i < gstinList.size(); i++) {
+            //     if (gstinList.get(i).contains("20AABCR3925RIZ7")) {
+            //         System.out.println("GSTIN is not clear in Invoice updating manually.");
+            //         gstinList.set(i, "20AABCR3925R1Z7");
+            //     }
+            // }
+
             String GSTIN = "";
             String CIN = "";
             String PAN = "";
@@ -63,6 +71,10 @@ public class JDEFunctions {
                 JSONObject vertex_payload = new JSONObject(appayload);
 
                 System.out.println("GSTIN found with vertex : " + vertex_payload.getString("supplier_tax_id"));
+                if (vertex_payload.getString("bill_to_tax_id").equals("20AABCR3925RIZ7")) {
+                    vertex_payload.put("bill_to_tax_id", ConfigurationManager.getPlantGSTIN());
+                }
+
                 if (vertex_payload.getString("bill_to_tax_id").contains("AABCR3925R") && !vertex_payload.getString("bill_to_tax_id").contains(ConfigurationManager.getPlantGSTIN())) {
                     System.out.println("Error: Bill To GSTIN Not belongs to this UNIT: " + vertex_payload.getString("bill_to_tax_id"));
                     return supplierObj.put("Error", "Error: Bill To GSTIN Not belongs to this UNIT!");
