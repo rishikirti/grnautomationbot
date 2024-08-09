@@ -518,14 +518,14 @@ public class OCR_Sample {
                                     JSONObject duplicate_invoice = APBackendAPICall.getDuplicateCheck(paramter_duplicate);
                                     System.out.println(duplicate_invoice);
                                     
-                                    // System.out.println(gate_entry_payload.getString("invoice_date"));
-                                    // boolean invoiceDateValidation = OtherFunctions.isDateGreaterThanCurrent(gate_entry_payload.getString("invoice_date")); 
+                                    System.out.println(gate_entry_payload.getString("invoice_date"));
+                                    boolean invoiceDateValidation = OtherFunctions.isDateGreaterThanCurrent(gate_entry_payload.getString("invoice_date")); 
                                     
-                                    // if (invoiceDateValidation) {
-                                    //     System.out.println("date is greater than current date : "+invoiceDateValidation);
-                                    //     connection.close();
-                                    //     return "Error: Invoice Date is greater than current date!";
-                                    // }
+                                    if (invoiceDateValidation) {
+                                        System.out.println("date is greater than current date : "+invoiceDateValidation);
+                                        connection.close();
+                                        return "Error: Invoice Date is greater than current date!";
+                                    }
                                 
                                     if (!duplicate_invoice.isNull("data")) {
                                         System.out.println("Duplicate Scan Found ");
@@ -569,14 +569,14 @@ public class OCR_Sample {
                                     JSONObject duplicate_invoice = APBackendAPICall.getDuplicateCheck(paramter_duplicate);
                                     System.out.println(duplicate_invoice);
                                     
-                                    // System.out.println(gate_entry_payload.getString("invoice_date"));
-                                    // boolean invoiceDateValidation = OtherFunctions.isDateGreaterThanCurrent(gate_entry_payload.getString("invoice_date")); 
+                                    System.out.println(gate_entry_payload.getString("invoice_date"));
+                                    boolean invoiceDateValidation = OtherFunctions.isDateGreaterThanCurrent(gate_entry_payload.getString("invoice_date")); 
                                     
-                                    // if (invoiceDateValidation) {
-                                    //     System.out.println("date is greater than current date : "+invoiceDateValidation);
-                                    //     connection.close();
-                                    //     return "Error: Invoice Date is greater than current date!";
-                                    // }
+                                    if (invoiceDateValidation) {
+                                        System.out.println("date is greater than current date : "+invoiceDateValidation);
+                                        connection.close();
+                                        return "Error: Invoice Date is greater than current date!";
+                                    }
                                 
                                     if (!duplicate_invoice.isNull("data")) {
                                         System.out.println("Duplicate Scan Found ");
