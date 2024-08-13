@@ -26,7 +26,7 @@ public class OCRBot {
             ConfigurationManager.setPropertyFileName(args[0]);
         } else {
             System.out.println("No arguments were passed to the program.");
-            ConfigurationManager.setPropertyFileName("PY");   
+            ConfigurationManager.setPropertyFileName("DV");   
         }
         
         String full_source_file_path = "";
@@ -133,8 +133,8 @@ public class OCRBot {
                                     gate_entry_payload.put("in_time", formattedTime);
                                     gate_entry_payload.put("company_code", "00201");
                                     gate_entry_payload.put("business_unit", "20100");
-                                    gate_entry_payload.put("source", "OCR");
                                     gate_entry_payload.put("unitName", "RSB UNIT - I");
+                                    gate_entry_payload.put("source", "OCR");
                                     gate_entry_payload.put("storeId", "Main Store");
                                     gate_entry_payload.put("error_message", "No Suitable Template Found in Master");
                                     JSONObject gate_status = new JSONObject();
@@ -240,7 +240,7 @@ public class OCRBot {
             }
         } catch (Exception e) {
             System.out.println("Error in main function : " + e);
-            // if (e.getMessage().equals("A JSONObject text must begin with '{' at 0 [character 1 line 1]")) {
+            if (!e.getMessage().equals("A JSONObject text must begin with '{' at 0 [character 1 line 1]")) {
                 
                 LocalDateTime now = LocalDateTime.now();
                 DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
@@ -262,5 +262,5 @@ public class OCRBot {
             }
 
         }
-    // }
+    }
 }

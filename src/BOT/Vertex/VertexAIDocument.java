@@ -1,7 +1,6 @@
 package BOT.Vertex;
 import java.io.BufferedReader;
 import java.io.DataOutputStream;
-import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -15,7 +14,6 @@ import java.util.Base64;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
-import org.json.JSONTokener;
 
 import BOT.DocumentAI;
 import Config.ConfigurationManager;
@@ -245,16 +243,16 @@ public class VertexAIDocument {
         String currentDir = System.getProperty("user.dir");
 
         if (ConfigurationManager.getDeployment().equals("true")) {
-            JSON_FILE_PATH = ConfigurationManager.getSourceFolderPath() + "\\token\\vertexToken.json";
+            JSON_FILE_PATH = ConfigurationManager.getSourceFolderPath() + "\\token\\token.json";
         }else{
-            JSON_FILE_PATH = currentDir+"\\invoices\\token\\vertexToken.json";
+            JSON_FILE_PATH = currentDir+"\\invoices\\token\\token.json";
         }
 
         String pdfFileName = file_name;
         StringBuilder response = new StringBuilder();
 
         // Read the JSON file
-        JSONObject jsonObject = readJSONObject(JSON_FILE_PATH);
+        JSONObject jsonObject = OtherFunctions.readJSONObject(JSON_FILE_PATH);
 
         // Get the value of vertex_token
         String vertexToken = jsonObject.getString("vertex_token");
@@ -309,12 +307,6 @@ public class VertexAIDocument {
         return response.toString();
     }
 
-    private static JSONObject readJSONObject(String filePath) throws IOException {
-        try (FileReader reader = new FileReader(filePath)) {
-            JSONTokener tokener = new JSONTokener(reader);
-            return new JSONObject(tokener);
-        }
-    }
 
     private static String updateTokenAndRetry(String file_name, JSONObject jsonObject) throws IOException {
         String bearerToken = DocumentAI.getToken();

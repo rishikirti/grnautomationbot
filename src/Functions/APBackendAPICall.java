@@ -15,8 +15,8 @@ import Config.ConfigurationManager;
 
 public class APBackendAPICall {
 
-     public static String getAuthTokenBackend(String username, String password) throws Exception {
-        URL url = new URL(ConfigurationManager.getBaseUrl()+"/ap_automation_backend/auth/signin");
+    public static String getAuthTokenBackend(String username, String password) throws Exception {
+        URL url = new URL(ConfigurationManager.getBaseUrl() + "/ap_automation_backend/auth/signin");
         HttpURLConnection connection = (HttpURLConnection) url.openConnection();
 
         // Setting up the request headers
@@ -61,10 +61,18 @@ public class APBackendAPICall {
     }
 
     public static JSONArray getfromLocalAPIArray(String url) throws Exception {
-        String username = ConfigurationManager.BackendUsername();
-        String password = ConfigurationManager.BackendPassword();
-        // Set Basic Authentication header
-        String authToken = getAuthTokenBackend(username, password);
+        JSONObject jsonObject = new JSONObject();
+        String JSON_FILE_PATH = "";
+        String currentDir = System.getProperty("user.dir");
+        if (ConfigurationManager.getDeployment().equals("true")) {
+            JSON_FILE_PATH = ConfigurationManager.getSourceFolderPath() + "\\token\\token.json";
+        } else {
+            JSON_FILE_PATH = currentDir + "\\invoices\\token\\token.json";
+        }
+        jsonObject = OtherFunctions.readJSONObject(JSON_FILE_PATH);
+        // String authToken = jsonObject.getString("backend_token");
+        String authToken = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJVU0VSIiwiaWF0IjoxNzIzNTQyODY2LCJleHAiOjE3MjM1NTAwNjZ9.HztbvNELgCUiVyzG1nGBbJCYWSpwAPZzyqBAq9PFqCw";
+        System.out.println("token from json file : " + authToken);
 
         URL obj = new URL(url);
         HttpURLConnection connection = (HttpURLConnection) obj.openConnection();
@@ -75,22 +83,22 @@ public class APBackendAPICall {
         // Set the Authorization header
         connection.setRequestProperty("Authorization", "Bearer " + authToken);
 
-        // Get the response code
         int responseCode = connection.getResponseCode();
-
-        // Read the response
-        BufferedReader in = new BufferedReader(new InputStreamReader(connection.getInputStream()));
-        StringBuilder response = new StringBuilder();
-        String inputLine;
-
-        while ((inputLine = in.readLine()) != null) {
-            response.append(inputLine);
-        }
-        in.close();
-
-        // Check if the request was successful (HTTP status code 200)
         if (responseCode == HttpURLConnection.HTTP_OK) {
+            // Read the response
+            BufferedReader in = new BufferedReader(new InputStreamReader(connection.getInputStream()));
+            StringBuilder response = new StringBuilder();
+            String inputLine;
+
+            while ((inputLine = in.readLine()) != null) {
+                response.append(inputLine);
+            }
+            in.close();
             return new JSONArray(response.toString());
+        } else if (responseCode == 498) {
+            OtherFunctions.updateBackendTokenAndRetry(JSON_FILE_PATH, jsonObject, JSON_FILE_PATH);
+            return getfromLocalAPIArray(url);
+
         } else {
             // Handle the error response here if needed
             return null;
@@ -98,11 +106,19 @@ public class APBackendAPICall {
     }
 
     public static JSONObject getDuplicateCheck(String url) throws Exception {
-        String username = ConfigurationManager.BackendUsername();
-        String password = ConfigurationManager.BackendPassword();
-        // Set Basic Authentication header
-        // String authToken = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJVU0VSIiwiaWF0IjoxNzAwODA1MzExLCJleHAiOjE3MDA4MTI1MTF9.TJoF-bN9SqhxX2TJpAM67cvqQ1M6ebmxW9AyQ7APZ5I";
-        String authToken = getAuthTokenBackend(username, password);
+        JSONObject jsonObject = new JSONObject();
+        String JSON_FILE_PATH = "";
+        String currentDir = System.getProperty("user.dir");
+        if (ConfigurationManager.getDeployment().equals("true")) {
+            JSON_FILE_PATH = ConfigurationManager.getSourceFolderPath() + "\\token\\token.json";
+        } else {
+            JSON_FILE_PATH = currentDir + "\\invoices\\token\\token.json";
+        }
+        jsonObject = OtherFunctions.readJSONObject(JSON_FILE_PATH);
+        String authToken = jsonObject.getString("backend_token");
+        // String authToken = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJVU0VSIiwiaWF0IjoxNzIzNTQyODY2LCJleHAiOjE3MjM1NTAwNjZ9.HztbvNELgCUiVyzG1nGBbJCYWSpwAPZzyqBAq9PFqCw";
+        System.out.println("token from JSON file : " + authToken);
+       
 
         URL obj = new URL(url);
         HttpURLConnection connection = (HttpURLConnection) obj.openConnection();
@@ -116,28 +132,32 @@ public class APBackendAPICall {
         // Get the response code
         int responseCode = connection.getResponseCode();
 
-        // Read the response
-        BufferedReader in = new BufferedReader(new InputStreamReader(connection.getInputStream()));
-        StringBuilder response = new StringBuilder();
-        String inputLine;
-
-        while ((inputLine = in.readLine()) != null) {
-            response.append(inputLine);
-        }
-        in.close();
+        
 
         // Check if the request was successful (HTTP status code 200)
         if (responseCode == HttpURLConnection.HTTP_OK) {
+            // Read the response
+            BufferedReader in = new BufferedReader(new InputStreamReader(connection.getInputStream()));
+            StringBuilder response = new StringBuilder();
+            String inputLine;
+
+            while ((inputLine = in.readLine()) != null) {
+                response.append(inputLine);
+            }
+            in.close();
             return new JSONObject(response.toString());
+        } else if (responseCode == 498) {
+            OtherFunctions.updateBackendTokenAndRetry(JSON_FILE_PATH, jsonObject, JSON_FILE_PATH);
+            return getDuplicateCheck(url);
         } else {
             // Handle the error response here if needed
             return new JSONObject().put("error", "HTTP GET request failed with response code: " + responseCode);
         }
     }
 
-     public static String postGATEData(JSONObject input_payload, String filename) throws Exception {
+    public static String postGATEData(JSONObject input_payload, String filename) throws Exception {
         String boundary = Long.toHexString(System.currentTimeMillis()); // Just generate some unique random value.
-        String apiUrl = ConfigurationManager.getBaseUrl()+"/ap_automation_backend/gate/addgate";
+        String apiUrl = ConfigurationManager.getBaseUrl() + "/ap_automation_backend/gate/addgate";
         URL url = new URL(apiUrl);
         String username = ConfigurationManager.BackendUsername();
         String password = ConfigurationManager.BackendPassword();
@@ -193,7 +213,8 @@ public class APBackendAPICall {
     public static String getGateNumber(String input) throws Exception {
         String payload = "gate/find?gateid=" + input;
         String type = "Backend";
-        String jsonResponse = JDEFunctions.sendJDEGetRequest(ConfigurationManager.getBaseUrl()+"/ap_automation_backend/" + payload, type);
+        String jsonResponse = JDEFunctions
+                .sendJDEGetRequest(ConfigurationManager.getBaseUrl() + "/ap_automation_backend/" + payload, type);
         JSONObject jsonObject_Gate = new JSONObject(jsonResponse);
         JSONArray dataArray = jsonObject_Gate.getJSONArray("data");
         JSONObject firstObject = dataArray.getJSONObject(0);
@@ -205,5 +226,5 @@ public class APBackendAPICall {
         // Remove all Cyrillic characters
         return json.replaceAll("[\\p{IsCyrillic}]", "").replaceAll("[\\p{Cntrl}&&[^\r\n\t]]", "");
     }
-    
+
 }
