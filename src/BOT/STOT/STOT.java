@@ -209,6 +209,8 @@ public class STOT {
 
         gate_entry_payload.put("company_code", "00201");
         gate_entry_payload.put("business_unit", "20100");
+        gate_entry_payload.put("unitName", "RSB UNIT - I");
+
         gate_entry_payload.put("doc_company", "");
         gate_entry_payload.put("state", "");
         gate_entry_payload.put("invoice_number", InvoiceNumber);
@@ -240,7 +242,6 @@ public class STOT {
         gate_entry_payload.put("shipto_zipcode", ShipTo_Obj.optString("PinCode", ""));
         gate_entry_payload.put("shipto_gstin", ShipTo_Obj.optString("GSTIN", ""));
 
-        gate_entry_payload.put("unitName", "RSB UNIT - I");
         gate_entry_payload.put("poDate", "");
 
         gate_entry_payload.put("supplierInvoiceNbr", InvoiceNumber);
@@ -357,6 +358,8 @@ public class STOT {
 
         gate_entry_payload.put("company_code", "00201");
         gate_entry_payload.put("business_unit", "20100");
+        gate_entry_payload.put("unitName", "RSB UNIT - I");
+        
         gate_entry_payload.put("doc_company", "");
         gate_entry_payload.put("state", "");
         gate_entry_payload.put("invoice_number", InvoiceNumber);
@@ -388,7 +391,6 @@ public class STOT {
         gate_entry_payload.put("shipto_zipcode", ShipTo_Obj.optString("PinCode", ""));
         gate_entry_payload.put("shipto_gstin", ShipTo_Obj.optString("GSTIN", ""));
 
-        gate_entry_payload.put("unitName", "RSB UNIT - I");
         gate_entry_payload.put("poDate", "");
 
         gate_entry_payload.put("supplierInvoiceNbr", InvoiceNumber);

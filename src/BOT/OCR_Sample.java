@@ -383,6 +383,8 @@ public class OCR_Sample {
 
                         gate_entry_payload.put("company_code", "00201");
                         gate_entry_payload.put("business_unit", "20100");
+                        gate_entry_payload.put("unitName", "RSB UNIT - I");
+                        
                         gate_entry_payload.put("doc_company", "");
                         gate_entry_payload.put("state", "");
                         gate_entry_payload.put("invoice_type", VendorInvoice_Info.optString("Type", ""));
@@ -413,7 +415,6 @@ public class OCR_Sample {
                         gate_entry_payload.put("shipto_zipcode", ShipTo_Obj.optString("PinCode", ""));
                         gate_entry_payload.put("shipto_gstin", ShipTo_Obj.optString("GSTIN", ""));
 
-                        gate_entry_payload.put("unitName", "RSB UNIT - I");
                         gate_entry_payload.put("poDate", VendorInvoice_Info.optString("PO_Date", ""));
                         gate_entry_payload.put("irn_number", VendorInvoice_Info.optString("IRN_Number", ""));
                         gate_entry_payload.put("supplierInvoiceNbr", VendorInvoice_Info.optString("Invoice_Number", ""));

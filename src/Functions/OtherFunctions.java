@@ -1,6 +1,9 @@
 package Functions;
 
 import java.io.BufferedReader;
+import java.io.FileReader;
+import java.io.FileWriter;
+import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
@@ -18,7 +21,9 @@ import java.util.Base64;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
+import org.json.JSONTokener;
 
+import BOT.DocumentAI;
 import Config.ConfigurationManager;
 
 
@@ -219,6 +224,27 @@ public class OtherFunctions {
             // Handle the exception if the date format is incorrect
             System.err.println("Invalid date format: " + e.getMessage());
             return false;
+        }
+    }
+
+    public static JSONObject readJSONObject(String filePath) throws IOException {
+        try (FileReader reader = new FileReader(filePath)) {
+            JSONTokener tokener = new JSONTokener(reader);
+            return new JSONObject(tokener);
+        }
+    }
+
+    public static void updateBackendTokenAndRetry(String file_name, JSONObject jsonObject, String JSON_FILE_PATH) throws Exception {
+        String username = ConfigurationManager.BackendUsername();
+        String password = ConfigurationManager.BackendPassword();
+        String bearerToken =  APBackendAPICall.getAuthTokenBackend(username, password);
+        System.out.println("Token for Backend : " + bearerToken);
+
+        jsonObject.put("backend_token", bearerToken);
+
+        try (FileWriter file = new FileWriter(JSON_FILE_PATH)) {
+            file.write(jsonObject.toString());
+            System.out.println("JSON object successfully written to file.");
         }
     }
 }
