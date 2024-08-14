@@ -71,8 +71,6 @@ public class APBackendAPICall {
         }
         jsonObject = OtherFunctions.readJSONObject(JSON_FILE_PATH);
         String authToken = jsonObject.getString("backend_token");
-        // String authToken = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJVU0VSIiwiaWF0IjoxNzIzNTQyODY2LCJleHAiOjE3MjM1NTAwNjZ9.HztbvNELgCUiVyzG1nGBbJCYWSpwAPZzyqBAq9PFqCw";
-        System.out.println("token from json file : " + authToken);
 
         URL obj = new URL(url);
         HttpURLConnection connection = (HttpURLConnection) obj.openConnection();
@@ -116,9 +114,7 @@ public class APBackendAPICall {
         }
         jsonObject = OtherFunctions.readJSONObject(JSON_FILE_PATH);
         String authToken = jsonObject.getString("backend_token");
-        // String authToken = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJVU0VSIiwiaWF0IjoxNzIzNTQyODY2LCJleHAiOjE3MjM1NTAwNjZ9.HztbvNELgCUiVyzG1nGBbJCYWSpwAPZzyqBAq9PFqCw";
-        System.out.println("token from JSON file : " + authToken);
-       
+
 
         URL obj = new URL(url);
         HttpURLConnection connection = (HttpURLConnection) obj.openConnection();
@@ -146,7 +142,7 @@ public class APBackendAPICall {
             }
             in.close();
             return new JSONObject(response.toString());
-        } else if (responseCode == 498) {
+        } else if (responseCode == 498 || responseCode == 401) {
             OtherFunctions.updateBackendTokenAndRetry(JSON_FILE_PATH, jsonObject, JSON_FILE_PATH);
             return getDuplicateCheck(url);
         } else {
@@ -213,8 +209,7 @@ public class APBackendAPICall {
     public static String getGateNumber(String input) throws Exception {
         String payload = "gate/find?gateid=" + input;
         String type = "Backend";
-        String jsonResponse = JDEFunctions
-                .sendJDEGetRequest(ConfigurationManager.getBaseUrl() + "/ap_automation_backend/" + payload, type);
+        String jsonResponse = JDEFunctions.sendJDEGetRequest(ConfigurationManager.getBaseUrl() + "/ap_automation_backend/" + payload, type);
         JSONObject jsonObject_Gate = new JSONObject(jsonResponse);
         JSONArray dataArray = jsonObject_Gate.getJSONArray("data");
         JSONObject firstObject = dataArray.getJSONObject(0);

@@ -20,7 +20,6 @@ import java.util.Set;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
-
 import BOT.OCRBot;
 import BOT.Vertex.VertexAIDocument;
 import Config.ConfigurationManager;
@@ -263,8 +262,6 @@ public class JDEFunctions {
             }
             jsonObject = OtherFunctions.readJSONObject(JSON_FILE_PATH);
             String authToken = jsonObject.getString("backend_token");
-            // String authToken = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJVU0VSIiwiaWF0IjoxNzIzNTQ0MzcxLCJleHAiOjE3MjM1NTE1NzF9.ImeNhnhUPknk_F1HsLwdht0xse5Odj8nZGubKxlUfe8";
-            System.out.println("token from JSON file : "+authToken);
             authToken = "Bearer " + authToken;
             connection.setRequestProperty("Authorization", authToken);
 

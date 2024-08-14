@@ -557,18 +557,21 @@ public class OCR_Sample {
                                      //===== DocumentAI call =====
                                    
                                      JSONObject documentAI_payload = new JSONObject();
+                                     String invoice_num = "";
                                     if (details_vertex_flag[0] || gate_entry_payload.getString("invoice_number").isEmpty() || gate_entry_payload.getString("invoice_date").isEmpty() || poNumber==0 || taxable_value==0 || amount == 0) {
                                         System.out.println("empty");
                                         documentAI_payload = documentAI.sendToDocumentAI(gate_entry_payload,file_name);
                                         System.out.println("Payload after Document AI : " + gate_entry_payload);
+                                        invoice_num = documentAI_payload.getString("invoice_number").replace("\"", "").replace("|", "");
+                                        
                                     }else{
                                         System.out.println("not empyt");
+                                        invoice_num = gate_entry_payload.getString("invoice_number").replace("\"", "").replace("|", "");
                                     }
 
                                     //===== DocumentAI call =====
 
                                     
-                                    String invoice_num = documentAI_payload.getString("invoice_number").replace("\"", "").replace("|", "");
                                     String paramter_duplicate = ConfigurationManager.getBaseUrl()+"/ap_automation_backend/gate/getAll?vendor=" + vendorCode + "&invoice=" + invoice_num + "";
                                     JSONObject duplicate_invoice = APBackendAPICall.getDuplicateCheck(paramter_duplicate);
                                     System.out.println(duplicate_invoice);
