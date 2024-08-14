@@ -1,7 +1,6 @@
 package Functions;
 
 import java.io.BufferedReader;
-import java.io.FileWriter;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
@@ -21,8 +20,6 @@ import java.util.Set;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
-
-import BOT.DocumentAI;
 import BOT.OCRBot;
 import BOT.Vertex.VertexAIDocument;
 import Config.ConfigurationManager;
@@ -264,9 +261,7 @@ public class JDEFunctions {
                 JSON_FILE_PATH = currentDir + "\\invoices\\token\\token.json";
             }
             jsonObject = OtherFunctions.readJSONObject(JSON_FILE_PATH);
-            // String authToken = jsonObject.getString("backend_token");
-            String authToken = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJVU0VSIiwiaWF0IjoxNzIzNTQ0MzcxLCJleHAiOjE3MjM1NTE1NzF9.ImeNhnhUPknk_F1HsLwdht0xse5Odj8nZGubKxlUfe8";
-            System.out.println("token from JSON file : "+authToken);
+            String authToken = jsonObject.getString("backend_token");
             authToken = "Bearer " + authToken;
             connection.setRequestProperty("Authorization", authToken);
 
