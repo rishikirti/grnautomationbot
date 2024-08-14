@@ -26,7 +26,7 @@ public class OCRBot {
             ConfigurationManager.setPropertyFileName(args[0]);
         } else {
             System.out.println("No arguments were passed to the program.");
-            ConfigurationManager.setPropertyFileName("DV");   
+            ConfigurationManager.setPropertyFileName("PY");   
         }
         
         String full_source_file_path = "";
@@ -240,7 +240,7 @@ public class OCRBot {
             }
         } catch (Exception e) {
             System.out.println("Error in main function : " + e);
-            if (!e.getMessage().equals("A JSONObject text must begin with '{' at 0 [character 1 line 1]")) {
+            // if (!e.getMessage().equals("A JSONObject text must begin with '{' at 0 [character 1 line 1]")) {
                 
                 LocalDateTime now = LocalDateTime.now();
                 DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
@@ -259,7 +259,7 @@ public class OCRBot {
                 if (ConfigurationManager.getDeployment().equals("true")) {               
                     SendMail.send("Bot Down", e.toString(), 0, null, renamed, newFile.getAbsolutePath());
                 }
-            }
+            // }
 
         }
     }
