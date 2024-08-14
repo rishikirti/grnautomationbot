@@ -381,6 +381,9 @@ public class OCR_Sample {
                         gate_entry_payload.put("vendor_code", Supplier_Obj.getInt("AddressBookCode"));
                         gate_entry_payload.put("in_time", formattedTime);
 
+                        System.out.println(ConfigurationManager.businessUnit);
+                        System.out.println(ConfigurationManager.companyCode);
+                        System.out.println(ConfigurationManager.unitName);
                         gate_entry_payload.put("company_code", "00201");
                         gate_entry_payload.put("business_unit", "20100");
                         gate_entry_payload.put("unitName", "RSB UNIT - I");

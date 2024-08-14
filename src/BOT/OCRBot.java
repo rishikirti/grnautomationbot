@@ -26,7 +26,7 @@ public class OCRBot {
             ConfigurationManager.setPropertyFileName(args[0]);
         } else {
             System.out.println("No arguments were passed to the program.");
-            ConfigurationManager.setPropertyFileName("DV");   
+            ConfigurationManager.setPropertyFileName("PY");   
         }
         
         String full_source_file_path = "";

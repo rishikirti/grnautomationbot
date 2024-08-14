@@ -3,14 +3,35 @@ package Config;
 import java.io.InputStream;
 import java.util.Properties;
 
+import org.json.JSONObject;
+
+import Functions.JDEFunctions;
+
 public class ConfigurationManager {
     private static Properties properties = new Properties();
     private static String propertyFileName = "_config.properties";
+
+    public static String companyCode = ""; 
+    public static String businessUnit = ""; 
+    public static String unitName = "";
 
     public static void setPropertyFileName(String fileName) {
         propertyFileName = fileName+propertyFileName;
         System.out.println("Property file set to: " + propertyFileName);
         loadProperties();
+        try {
+            String res = JDEFunctions.sendJDEGetRequest("http://192.168.50.81:8082/ap_automation_backend/companymaster/companies","Backend");
+            // System.out.println(re);
+            JSONObject json = new JSONObject(res);
+            System.out.println(json.getJSONArray("data").get(0));
+            JSONObject obj =  (JSONObject) json.getJSONArray("data").get(0);
+            companyCode = obj.getString("doc_company");
+            businessUnit = obj.getString("business_unit");
+            unitName = obj.getString("unit_name");
+        } catch (Exception e) {
+            // TODO Auto-generated catch block
+            e.printStackTrace();
+        }
     }
 
     private static void loadProperties() {

@@ -70,8 +70,8 @@ public class APBackendAPICall {
             JSON_FILE_PATH = currentDir + "\\invoices\\token\\token.json";
         }
         jsonObject = OtherFunctions.readJSONObject(JSON_FILE_PATH);
-        // String authToken = jsonObject.getString("backend_token");
-        String authToken = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJVU0VSIiwiaWF0IjoxNzIzNTQyODY2LCJleHAiOjE3MjM1NTAwNjZ9.HztbvNELgCUiVyzG1nGBbJCYWSpwAPZzyqBAq9PFqCw";
+        String authToken = jsonObject.getString("backend_token");
+        // String authToken = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJVU0VSIiwiaWF0IjoxNzIzNTQyODY2LCJleHAiOjE3MjM1NTAwNjZ9.HztbvNELgCUiVyzG1nGBbJCYWSpwAPZzyqBAq9PFqCw";
         System.out.println("token from json file : " + authToken);
 
         URL obj = new URL(url);
