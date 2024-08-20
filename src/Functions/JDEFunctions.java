@@ -286,7 +286,7 @@ public class JDEFunctions {
                 response.append(inputLine);
             }
             in.close();
-        } else if (responseCode == 498) {
+        } else if (responseCode == 498 || responseCode == 401) {
             if (type.equalsIgnoreCase("Backend")) {
                 OtherFunctions.updateBackendTokenAndRetry(JSON_FILE_PATH, jsonObject, JSON_FILE_PATH);
                 return sendJDEGetRequest(apiUrl, type);
