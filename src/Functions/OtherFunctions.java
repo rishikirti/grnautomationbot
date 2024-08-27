@@ -92,13 +92,17 @@ public class OtherFunctions {
     }
     
     public static List<DateTimeFormatter> inputFormatters = new ArrayList<>();
+    public static String  dateFormat = "";
     public static String getFormattedInvoiceDate(String date_input,String vendorCode) throws Exception {
         
         if (inputFormatters.size() == 0) {
             String jsonResponse = JDEFunctions.sendJDEGetRequest(ConfigurationManager.getBaseUrl()+"/ap_automation_backend/ocrtraining/get?supplier="+vendorCode+"&template=Template_1", "Backend");
             JSONArray res = new JSONArray(jsonResponse);
             System.out.println("Date format saved in Database : "+res.getJSONObject(0).getString("date_formate"));
-            inputFormatters.add(DateTimeFormatter.ofPattern(res.getJSONObject(0).getString("date_formate"))); // New format "23-Aug-11"
+            inputFormatters.add(DateTimeFormatter.ofPattern(res.getJSONObject(0).getString("date_formate"))); 
+
+            dateFormat = res.getJSONObject(0).getString("date_formate"); 
+
         }
         
 
@@ -211,18 +215,25 @@ public class OtherFunctions {
 
     public static boolean isDateGreaterThanCurrent(String dateStr) {
         try {
-            // Define the date format pattern if the input date is in a specific format
-            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd"); // Adjust the pattern as per your date format
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd"); 
             LocalDate inputDate = LocalDate.parse(dateStr, formatter);
             LocalDate currentDate = LocalDate.now();
 
-            // Return true if inputDate is after the currentDate, else return false
             return inputDate.isAfter(currentDate);
 
         } catch (DateTimeParseException e) {
-            // Handle the exception if the date format is incorrect
-            System.err.println("Invalid date format: " + e.getMessage());
-            return false;
+            try {
+                System.out.println(dateFormat);
+                DateTimeFormatter formatter = DateTimeFormatter.ofPattern(dateFormat); 
+                LocalDate inputDate = LocalDate.parse(dateStr, formatter);
+                LocalDate currentDate = LocalDate.now();
+    
+                return inputDate.isAfter(currentDate);
+            } catch (Exception ee) {
+
+                System.err.println("Invalid date format: " + ee.getMessage());
+                return false;
+            }
         }
     }
 

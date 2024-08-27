@@ -50,17 +50,35 @@ public class JDEFunctions {
             String GSTIN = "";
             String CIN = "";
             String PAN = "";
+
             String RSBBU = "";
+            String RSBPOType = "";
+            String RSBPO = REGEXFunctions.extractCustomerPONumber(ocr_string_final);
+            
+            if (!rsbBuList.isEmpty()) {
+                for (String rsbBU : rsbBuList) {
+                    RSBBU = rsbBU;
+                    break;
+                }
+            }
+           
+            if (RSBPO != null && RSBPO.contains(" ") && !RSBBU.equals("")) {
+                String[] parts = RSBPO.split(" ");
+                RSBPOType = parts[1];
+            }else if (RSBPO != null && RSBPO.contains("/") && !RSBBU.equals("")) {
+                String[] parts = RSBPO.split("/");
+                RSBPOType = parts[0].equals("01") ? "O1" : parts[0];
+            }
+
             if (!gstinList.isEmpty() && gstinList.size() == 1) {
                 for (String gstin : gstinList) {
                     GSTIN = gstin;
                 }
-            } else if (!gstinList.isEmpty() && gstinList.size() > 1) {
+            } else if (!gstinList.isEmpty() && gstinList.size() > 1 && RSBBU.equals("")) {
                 System.out.println("More than 1 GSTIN Found, Calling Vertex AI for vendor GSTIN.");
                 String vertexResponse = "";
                 if (OCRBot.vertexResponse.equals("")) {
-                    vertexResponse = VertexAIDocument.VertexAIPostRequest(full_pdf_path)
-                            .replace("\\\"null\\\"", "\\\"\\\"").replace("null", "\\\"\\\"");
+                    vertexResponse = VertexAIDocument.VertexAIPostRequest(full_pdf_path).replace("\\\"null\\\"", "\\\"\\\"").replace("null", "\\\"\\\"");
                     OCRBot.vertexResponse = vertexResponse;
                 } else {
                     vertexResponse = OCRBot.vertexResponse;
@@ -76,13 +94,11 @@ public class JDEFunctions {
                     vertex_payload.put("bill_to_tax_id", ConfigurationManager.getPlantGSTIN());
                 }
 
-                if (vertex_payload.getString("bill_to_tax_id").contains("AABCR3925R")
-                        && !vertex_payload.getString("bill_to_tax_id").contains(ConfigurationManager.getPlantGSTIN())) {
-                    System.out.println("Error: Bill To GSTIN Not belongs to this UNIT: "
-                            + vertex_payload.getString("bill_to_tax_id"));
+                if (vertex_payload.getString("bill_to_tax_id").contains("AABCR3925R") && !vertex_payload.getString("bill_to_tax_id").contains(ConfigurationManager.getPlantGSTIN())) {
+                    System.out.println("Error: Bill To GSTIN Not belongs to this UNIT: " + vertex_payload.getString("bill_to_tax_id"));
                     return supplierObj.put("Error", "Error: Bill To GSTIN Not belongs to this UNIT!");
                 } else {
-                    if (!vertex_payload.getString("supplier_tax_id").contains("AABCR3925R")) {
+                    if (!vertex_payload.getString("supplier_tax_id").contains(ConfigurationManager.getPlantGSTIN())) {
                         GSTIN = vertex_payload.getString("supplier_tax_id");
                     }
                 }
@@ -101,17 +117,11 @@ public class JDEFunctions {
                 }
             }
 
-            if (!rsbBuList.isEmpty()) {
-                for (String rsbBU : rsbBuList) {
-                    RSBBU = rsbBU;
-                    break;
-                }
-            }
+           
 
-            if (!RSBBU.isEmpty()) {
-                String f0006_payload = "table/F0006?$filter=F0006.MCU EQ " + RSBBU + "&$field=F0006.AN8";
-                String jsonResponse = JDEFunctions.sendJDEGetRequest(
-                        ConfigurationManager.getOrchURL() + "/jderest/v2/dataservice/" + f0006_payload, "JDE");
+            String f0006_payload = "table/F0006?$filter=F0006.MCU EQ " + RSBBU + "&$field=F0006.AN8";
+            if (!RSBBU.isEmpty() && RSBPOType.equals("OT")) {
+                String jsonResponse = JDEFunctions.sendJDEGetRequest(ConfigurationManager.getOrchURL() + "/jderest/v2/dataservice/" + f0006_payload, "JDE");
                 int f0006_an8 = parseJsonResponseGet(jsonResponse);
                 if (f0006_an8 > 0) {
                     supplierObj = getAddressBookObjJDE(f0006_an8, GSTIN);
@@ -123,10 +133,19 @@ public class JDEFunctions {
                     ShipToObj = getAddressBookObjJDE(40000004, "");
                     supplierObj.put("ShipToObj", ShipToObj);
                 }
+            }else if (!RSBBU.isEmpty() && !RSBPOType.equals("OT")) {
+                String jsonResponse = JDEFunctions.sendJDEGetRequest(ConfigurationManager.getOrchURL() + "/jderest/v2/dataservice/" + f0006_payload, "JDE");
+                int f0006_an8 = parseJsonResponseGet(jsonResponse);
+                System.out.println(f0006_an8);
+                if (f0006_an8 > 0) {
+                    supplierObj = getAddressBookObjJDE(f0006_an8, GSTIN);
+                }
             }
 
             if (!supplierObj.optString("SupplierType").equalsIgnoreCase("InterCompany")) {
-                supplierObj = getAddressBookObj(GSTIN, ocr_String, CIN, PAN);
+                if (RSBBU.equals("")) {
+                    supplierObj = getAddressBookObj(GSTIN, ocr_String, CIN, PAN);
+                }
                 if (!supplierObj.isEmpty()) {
                     String jdbcUrl = ConfigurationManager.getJDEURL();
                     String username = ConfigurationManager.getUsername();
@@ -142,9 +161,11 @@ public class JDEFunctions {
                             supplierObj.put("SupplierType", "Vendor");
                         }
                     }
+                 
+                    supplierObj.put("SupplierType", "Vendor");
                     ShipToObj = getAddressBookObjJDE(40000004, "");
                     supplierObj.put("ShipToObj", ShipToObj);
-                    supplierObj.put("SupplierType", "Vendor");
+                    
                 }
             }
 

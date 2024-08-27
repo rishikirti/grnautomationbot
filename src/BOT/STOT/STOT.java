@@ -46,8 +46,8 @@ public class STOT {
             type = parts[1];
         }else if (poDateValue != null && poDateValue.contains("/")) {
             String[] parts = poDateValue.split("/");
-            poNumber = parts[0];
-            type = parts[1];
+            type = parts[0].equals("01") ? "O1" : parts[0];
+            poNumber =  parts[1] ;
         }
 
         if (!poNumber.equals("") && vendorInvoiceNumber == null) {
