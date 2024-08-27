@@ -556,18 +556,11 @@ public class OCR_Sample {
 
                                      //===== DocumentAI call =====
                                    
-                                     JSONObject documentAI_payload = new JSONObject();
-                                     String invoice_num = "";
-                                    if (details_vertex_flag[0] || gate_entry_payload.getString("invoice_number").isEmpty() || gate_entry_payload.getString("invoice_date").isEmpty() || poNumber==0 || taxable_value==0 || amount == 0) {
-                                        System.out.println("empty");
-                                        documentAI_payload = documentAI.sendToDocumentAI(gate_entry_payload,file_name);
-                                        System.out.println("Payload after Document AI : " + gate_entry_payload);
-                                        invoice_num = documentAI_payload.getString("invoice_number").replace("\"", "").replace("|", "");
-                                        
-                                    }else{
-                                        System.out.println("not empyt");
-                                        invoice_num = gate_entry_payload.getString("invoice_number").replace("\"", "").replace("|", "");
-                                    }
+                                    JSONObject documentAI_payload = new JSONObject();
+                                    documentAI_payload = documentAI.sendToDocumentAI(gate_entry_payload,file_name);
+                                    System.out.println("Payload after Document AI : " + gate_entry_payload);
+                                    String invoice_num = documentAI_payload.getString("invoice_number").replace("\"", "").replace("|", "");
+                              
 
                                     //===== DocumentAI call =====
 
@@ -576,8 +569,8 @@ public class OCR_Sample {
                                     JSONObject duplicate_invoice = APBackendAPICall.getDuplicateCheck(paramter_duplicate);
                                     System.out.println(duplicate_invoice);
                                     
-                                    System.out.println(gate_entry_payload.getString("invoice_date"));
-                                    boolean invoiceDateValidation = OtherFunctions.isDateGreaterThanCurrent(gate_entry_payload.getString("invoice_date")); 
+                                    System.out.println(documentAI_payload.getString("invoice_date"));
+                                    boolean invoiceDateValidation = OtherFunctions.isDateGreaterThanCurrent(documentAI_payload.getString("invoice_date")); 
                                     
                                     if (invoiceDateValidation) {
                                         System.out.println("date is greater than current date : "+invoiceDateValidation);
@@ -592,7 +585,7 @@ public class OCR_Sample {
                                         return "Duplicate Invoice";
                                     }else{
                                         Gate_Number = APBackendAPICall.getGateNumber("GATE01-Inward");
-                                        gate_entry_payload.put("gate_number", Gate_Number);
+                                        documentAI_payload.put("gate_number", Gate_Number);
                                         APBackendAPICall.postGATEData(documentAI_payload, file_name);
 
                                         connection.close();

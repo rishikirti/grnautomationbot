@@ -189,6 +189,8 @@ public class REGEXFunctions {
         String[] patterns = {
             "\\b(\\d{8} OT)\\b",
             "\\b(\\d{8} 0T)\\b",
+            "\\b([A-Z0-9]{2}/\\d{8})\\b", 
+         
         };
 
         String poNumber = null;

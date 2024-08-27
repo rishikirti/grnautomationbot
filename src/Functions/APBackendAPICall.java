@@ -93,7 +93,7 @@ public class APBackendAPICall {
             }
             in.close();
             return new JSONArray(response.toString());
-        } else if (responseCode == 498) {
+        } else if (responseCode == 498 || responseCode == 401) {
             OtherFunctions.updateBackendTokenAndRetry(JSON_FILE_PATH, jsonObject, JSON_FILE_PATH);
             return getfromLocalAPIArray(url);
 
@@ -155,10 +155,17 @@ public class APBackendAPICall {
         String boundary = Long.toHexString(System.currentTimeMillis()); // Just generate some unique random value.
         String apiUrl = ConfigurationManager.getBaseUrl() + "/ap_automation_backend/gate/addgate";
         URL url = new URL(apiUrl);
-        String username = ConfigurationManager.BackendUsername();
-        String password = ConfigurationManager.BackendPassword();
-        // Set Basic Authentication header
-        String authToken = APBackendAPICall.getAuthTokenBackend(username, password);
+     
+        JSONObject jsonObject = new JSONObject();
+        String JSON_FILE_PATH = "";
+        String currentDir = System.getProperty("user.dir");
+        if (ConfigurationManager.getDeployment().equals("true")) {
+            JSON_FILE_PATH = ConfigurationManager.getSourceFolderPath() + "\\token\\token.json";
+        } else {
+            JSON_FILE_PATH = currentDir + "\\invoices\\token\\token.json";
+        }
+        jsonObject = OtherFunctions.readJSONObject(JSON_FILE_PATH);
+        String authToken = jsonObject.getString("backend_token");
         authToken = "Bearer " + authToken;
 
         HttpURLConnection connection = (HttpURLConnection) url.openConnection();
@@ -199,6 +206,9 @@ public class APBackendAPICall {
                 response.append(line);
             }
             in.close();
+        }else if (responseCode == 498 || responseCode == 401) {
+            OtherFunctions.updateBackendTokenAndRetry(JSON_FILE_PATH, jsonObject, JSON_FILE_PATH);
+            return postGATEData(input_payload,filename);
         } else {
             throw new RuntimeException("Request failed. HTTP Code: " + responseCode);
         }
