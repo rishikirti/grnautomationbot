@@ -18,9 +18,10 @@ public class SendMail {
 
     public static void send(String subject, String msg, int vendorCode, String vendorName, boolean isFileRename,String filePath) {
         // Email properties
-        String from = ConfigurationManager.getEmail();
-        final String username = ConfigurationManager.getEmail(); // your Outlook email
-        final String password = ConfigurationManager.getEmailPassword(); // your Outlook password
+        System.out.println(ConfigurationManager.emailPassword);
+        String from = ConfigurationManager.email;
+        final String username = ConfigurationManager.email; // your Outlook email
+        final String password = ConfigurationManager.emailPassword; // your Outlook password
 
         // Define recipient arrays
         String[] toRecipients;

@@ -27,10 +27,10 @@ public class OCR_Sample {
             String file_name = path;
             JSONArray jsonArray = ocr_data_vision;
             
-
-            String jdbcUrl = ConfigurationManager.getJDEURL();
-            String username = ConfigurationManager.getUsername();
-            String password = ConfigurationManager.getPassword();
+            
+            String jdbcUrl = ConfigurationManager.DBURL;
+            String username = ConfigurationManager.DBUsername;
+            String password = ConfigurationManager.DBPassword;
 
             try {
                 // Establish a connection to the database
@@ -347,7 +347,7 @@ public class OCR_Sample {
                         // ASN - Code starts  --------------------------------------
 
                         // if (!tempInvoiceNumber.isEmpty()) {
-                        //     String paramter_duplicate = ConfigurationManager.getBaseUrl()+"/ap_automation_backend/gate/getAll?vendor=" + vendorCode + "&invoice=" + tempInvoiceNumber + "";
+                        //     String paramter_duplicate = ConfigurationManager.backendBaseURL+"/ap_automation_backend/gate/getAll?vendor=" + vendorCode + "&invoice=" + tempInvoiceNumber + "";
                         //     JSONObject duplicate_invoice = APBackendAPICall.getDuplicateCheck(paramter_duplicate);
                         //     if (!duplicate_invoice.isNull("data")) {
                         //         // String dataValue = duplicate_invoice.getString("data");
@@ -381,12 +381,9 @@ public class OCR_Sample {
                         gate_entry_payload.put("vendor_code", Supplier_Obj.getInt("AddressBookCode"));
                         gate_entry_payload.put("in_time", formattedTime);
 
-                        System.out.println(ConfigurationManager.businessUnit);
-                        System.out.println(ConfigurationManager.companyCode);
-                        System.out.println(ConfigurationManager.unitName);
-                        gate_entry_payload.put("company_code", "00201");
-                        gate_entry_payload.put("business_unit", "20100");
-                        gate_entry_payload.put("unitName", "RSB UNIT - I");
+                        gate_entry_payload.put("company_code", ConfigurationManager.companyCode);
+                        gate_entry_payload.put("business_unit", ConfigurationManager.bussinesUnit);
+                        gate_entry_payload.put("unitName", ConfigurationManager.unitName);
                         
                         gate_entry_payload.put("doc_company", "");
                         gate_entry_payload.put("state", "");
@@ -458,7 +455,7 @@ public class OCR_Sample {
 
                         // System.out.println(gate_entry_payload);
                         // String invoice_num = gate_entry_payload.getString("invoice_number").replace("\"", "").replace("|", "");
-                        // String paramter_duplicate = ConfigurationManager.getBaseUrl()+"/ap_automation_backend/gate/getAll?vendor=" + vendorCode + "&invoice=" + invoice_num + "";
+                        // String paramter_duplicate = ConfigurationManager.backendBaseURL+"/ap_automation_backend/gate/getAll?vendor=" + vendorCode + "&invoice=" + invoice_num + "";
                         // JSONObject duplicate_invoice = APBackendAPICall.getDuplicateCheck(paramter_duplicate);
                         // System.out.println(duplicate_invoice);
                        
@@ -516,9 +513,8 @@ public class OCR_Sample {
                                     }
 
                                     //===== Vertex AI call =====
-
                                     String invoice_num = gate_entry_payload.getString("invoice_number").replace("\"", "").replace("|", "");
-                                    String paramter_duplicate = ConfigurationManager.getBaseUrl()+"/ap_automation_backend/gate/getAll?vendor=" + vendorCode + "&invoice=" + invoice_num + "";
+                                    String paramter_duplicate = ConfigurationManager.backendBaseURL+"/ap_automation_backend/gate/getAll?vendor=" + vendorCode + "&invoice=" + invoice_num + "";
                                     JSONObject duplicate_invoice = APBackendAPICall.getDuplicateCheck(paramter_duplicate);
                                     System.out.println(duplicate_invoice);
                                     
@@ -538,7 +534,7 @@ public class OCR_Sample {
                                         return "Duplicate Invoice";
                                     }else{
                                         // Gate_Number = "IG12010-24003199";
-                                        Gate_Number = APBackendAPICall.getGateNumber("GATE01-Inward");
+                                        Gate_Number = APBackendAPICall.getGateNumber(ConfigurationManager.gateID);
                                         gate_entry_payload.put("gate_number", Gate_Number);
                                         APBackendAPICall.postGATEData(gate_entry_payload, file_name);
                                         connection.close();
@@ -565,7 +561,7 @@ public class OCR_Sample {
                                     //===== DocumentAI call =====
 
                                     
-                                    String paramter_duplicate = ConfigurationManager.getBaseUrl()+"/ap_automation_backend/gate/getAll?vendor=" + vendorCode + "&invoice=" + invoice_num + "";
+                                    String paramter_duplicate = ConfigurationManager.backendBaseURL+"/ap_automation_backend/gate/getAll?vendor=" + vendorCode + "&invoice=" + invoice_num + "";
                                     JSONObject duplicate_invoice = APBackendAPICall.getDuplicateCheck(paramter_duplicate);
                                     System.out.println(duplicate_invoice);
                                     
@@ -584,7 +580,7 @@ public class OCR_Sample {
                                         connection.close();
                                         return "Duplicate Invoice";
                                     }else{
-                                        Gate_Number = APBackendAPICall.getGateNumber("GATE01-Inward");
+                                        Gate_Number = APBackendAPICall.getGateNumber(ConfigurationManager.gateID);
                                         documentAI_payload.put("gate_number", Gate_Number);
                                         APBackendAPICall.postGATEData(documentAI_payload, file_name);
 

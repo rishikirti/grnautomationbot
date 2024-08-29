@@ -96,7 +96,7 @@ public class OtherFunctions {
     public static String getFormattedInvoiceDate(String date_input,String vendorCode) throws Exception {
         
         if (inputFormatters.size() == 0) {
-            String jsonResponse = JDEFunctions.sendJDEGetRequest(ConfigurationManager.getBaseUrl()+"/ap_automation_backend/ocrtraining/get?supplier="+vendorCode+"&template=Template_1", "Backend");
+            String jsonResponse = JDEFunctions.sendJDEGetRequest(ConfigurationManager.backendBaseURL+"/ap_automation_backend/ocrtraining/get?supplier="+vendorCode+"&template=Template_1", "Backend");
             JSONArray res = new JSONArray(jsonResponse);
             System.out.println("Date format saved in Database : "+res.getJSONObject(0).getString("date_formate"));
             inputFormatters.add(DateTimeFormatter.ofPattern(res.getJSONObject(0).getString("date_formate"))); 
@@ -245,8 +245,8 @@ public class OtherFunctions {
     }
 
     public static void updateBackendTokenAndRetry(String file_name, JSONObject jsonObject, String JSON_FILE_PATH) throws Exception {
-        String username = ConfigurationManager.BackendUsername();
-        String password = ConfigurationManager.BackendPassword();
+        String username = ConfigurationManager.backendUsername;
+        String password = ConfigurationManager.backendPassword;
         String bearerToken =  APBackendAPICall.getAuthTokenBackend(username, password);
         System.out.println("Token for Backend : " + bearerToken);
 

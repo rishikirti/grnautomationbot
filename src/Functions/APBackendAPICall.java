@@ -16,7 +16,7 @@ import Config.ConfigurationManager;
 public class APBackendAPICall {
 
     public static String getAuthTokenBackend(String username, String password) throws Exception {
-        URL url = new URL(ConfigurationManager.getBaseUrl() + "/ap_automation_backend/auth/signin");
+        URL url = new URL(ConfigurationManager.backendBaseURL + "/ap_automation_backend/auth/signin");
         HttpURLConnection connection = (HttpURLConnection) url.openConnection();
 
         // Setting up the request headers
@@ -64,8 +64,8 @@ public class APBackendAPICall {
         JSONObject jsonObject = new JSONObject();
         String JSON_FILE_PATH = "";
         String currentDir = System.getProperty("user.dir");
-        if (ConfigurationManager.getDeployment().equals("true")) {
-            JSON_FILE_PATH = ConfigurationManager.getSourceFolderPath() + "\\token\\token.json";
+        if (ConfigurationManager.deployment.equals("true")) {
+            JSON_FILE_PATH = ConfigurationManager.sourceFolderPath + "\\token\\token.json";
         } else {
             JSON_FILE_PATH = currentDir + "\\invoices\\token\\token.json";
         }
@@ -107,8 +107,8 @@ public class APBackendAPICall {
         JSONObject jsonObject = new JSONObject();
         String JSON_FILE_PATH = "";
         String currentDir = System.getProperty("user.dir");
-        if (ConfigurationManager.getDeployment().equals("true")) {
-            JSON_FILE_PATH = ConfigurationManager.getSourceFolderPath() + "\\token\\token.json";
+        if (ConfigurationManager.deployment.equals("true")) {
+            JSON_FILE_PATH = ConfigurationManager.sourceFolderPath + "\\token\\token.json";
         } else {
             JSON_FILE_PATH = currentDir + "\\invoices\\token\\token.json";
         }
@@ -153,14 +153,14 @@ public class APBackendAPICall {
 
     public static String postGATEData(JSONObject input_payload, String filename) throws Exception {
         String boundary = Long.toHexString(System.currentTimeMillis()); // Just generate some unique random value.
-        String apiUrl = ConfigurationManager.getBaseUrl() + "/ap_automation_backend/gate/addgate";
+        String apiUrl = ConfigurationManager.backendBaseURL + "/ap_automation_backend/gate/addgate";
         URL url = new URL(apiUrl);
      
         JSONObject jsonObject = new JSONObject();
         String JSON_FILE_PATH = "";
         String currentDir = System.getProperty("user.dir");
-        if (ConfigurationManager.getDeployment().equals("true")) {
-            JSON_FILE_PATH = ConfigurationManager.getSourceFolderPath() + "\\token\\token.json";
+        if (ConfigurationManager.deployment.equals("true")) {
+            JSON_FILE_PATH = ConfigurationManager.sourceFolderPath + "\\token\\token.json";
         } else {
             JSON_FILE_PATH = currentDir + "\\invoices\\token\\token.json";
         }
@@ -219,7 +219,7 @@ public class APBackendAPICall {
     public static String getGateNumber(String input) throws Exception {
         String payload = "gate/find?gateid=" + input;
         String type = "Backend";
-        String jsonResponse = JDEFunctions.sendJDEGetRequest(ConfigurationManager.getBaseUrl() + "/ap_automation_backend/" + payload, type);
+        String jsonResponse = JDEFunctions.sendJDEGetRequest(ConfigurationManager.backendBaseURL + "/ap_automation_backend/" + payload, type);
         JSONObject jsonObject_Gate = new JSONObject(jsonResponse);
         JSONArray dataArray = jsonObject_Gate.getJSONArray("data");
         JSONObject firstObject = dataArray.getJSONObject(0);

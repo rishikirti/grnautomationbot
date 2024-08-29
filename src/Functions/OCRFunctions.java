@@ -21,7 +21,7 @@ import Config.ConfigurationManager;
 public class OCRFunctions {
 
     public static JSONArray getOCRData(String file_name) {
-        String json_pdf = uploadFile(ConfigurationManager.getOCRURL()+"/ap_automation_backend_vision/api/ocr", file_name);
+        String json_pdf = uploadFile(ConfigurationManager.OCRURL+"/ap_automation_backend_vision/api/ocr", file_name);
         JSONArray jsonArray = new JSONArray(json_pdf);
         return jsonArray;
     }
@@ -217,7 +217,7 @@ public class OCRFunctions {
         JSONObject response_api = new JSONObject();
 
         // result = ocrTrainingService.getOcrTrainingData(vendorCode, null, 0L);
-        String url_api = ConfigurationManager.getBaseUrl()+"/ap_automation_backend/ocrtraining/get?supplier=" + vendor_code + "";
+        String url_api = ConfigurationManager.backendBaseURL+"/ap_automation_backend/ocrtraining/get?supplier=" + vendor_code + "";
         response_api = APBackendAPICall.getDuplicateCheck(url_api);
 
       
@@ -236,7 +236,7 @@ public class OCRFunctions {
                 JSONArray templateDTLData = new JSONArray();
 
                 // int supplierNumber = vendor_code;
-                String url_getocr_by_supplier = ConfigurationManager.getBaseUrl()+"/ap_automation_backend/ocrtraining/get?supplier="
+                String url_getocr_by_supplier = ConfigurationManager.backendBaseURL+"/ap_automation_backend/ocrtraining/get?supplier="
                         + vendorCode + "&template=" + template_id + "";
 
                 JSONArray template_data_ocr = APBackendAPICall.getfromLocalAPIArray(url_getocr_by_supplier);

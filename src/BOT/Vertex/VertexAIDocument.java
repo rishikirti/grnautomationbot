@@ -242,8 +242,8 @@ public class VertexAIDocument {
     public static String VertexAIPostRequest(String file_name) throws IOException {
         String currentDir = System.getProperty("user.dir");
 
-        if (ConfigurationManager.getDeployment().equals("true")) {
-            JSON_FILE_PATH = ConfigurationManager.getSourceFolderPath() + "\\token\\token.json";
+        if (ConfigurationManager.deployment.equals("true")) {
+            JSON_FILE_PATH = ConfigurationManager.sourceFolderPath + "\\token\\token.json";
         }else{
             JSON_FILE_PATH = currentDir+"\\invoices\\token\\token.json";
         }

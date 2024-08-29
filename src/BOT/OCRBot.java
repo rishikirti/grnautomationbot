@@ -23,10 +23,11 @@ public class OCRBot {
     public static void main(String[] args) throws Exception {
         if (args.length > 0) {
             System.out.println("Arguments passed to the program: "+args[0]);
-            ConfigurationManager.setPropertyFileName(args[0]);
+            ConfigurationManager.setPropertyFileName(args);
         } else {
+            String [] arr = {"PY","00201","false"}; // ENV, Document Company, Deployment : set true while production, BackendBaseURL
             System.out.println("No arguments were passed to the program.");
-            ConfigurationManager.setPropertyFileName("PY");   
+            ConfigurationManager.setPropertyFileName(arr);   
         }
         
         String full_source_file_path = "";
@@ -41,15 +42,13 @@ public class OCRBot {
             String targetErrorFolderPath = "";
             String targetFolderPath = "";
 
-            System.out.println("Deployment : " + ConfigurationManager.getDeployment());
+            System.out.println("Deployment : " + ConfigurationManager.deployment);
 
             SimpleDateFormat dateFormat = new SimpleDateFormat("dd-MMM-yyyy");
-            // String FolderDateName =targetFolderPath+dateFormat.format(currentDate);
-            // System.out.println(FolderDateName);
-            if (ConfigurationManager.getDeployment().equals("true")) {
-                sourceFolderPath = ConfigurationManager.getSourceFolderPath();
-                targetErrorFolderPath = ConfigurationManager.getSourceFolderPath() + "\\vendor-not-found\\";
-                targetFolderPath = ConfigurationManager.getSourceFolderPath() + "\\Processed\\"  + dateFormat.format(currentDate) + "\\";
+            if (ConfigurationManager.deployment.equals("true")) {
+                sourceFolderPath = ConfigurationManager.sourceFolderPath;
+                targetErrorFolderPath = ConfigurationManager.sourceFolderPath + "\\vendor-not-found\\";
+                targetFolderPath = ConfigurationManager.sourceFolderPath + "\\Processed\\"  + dateFormat.format(currentDate) + "\\";
             } else {
                 sourceFolderPath = currentDir + "\\invoices";
                 targetErrorFolderPath = currentDir + "\\invoices\\vendor-not-found\\";
@@ -131,18 +130,18 @@ public class OCRBot {
                                     }
                                     gate_entry_payload.put("vendorname", Supplier_Object.optString("MailingName", ""));
                                     gate_entry_payload.put("in_time", formattedTime);
-                                    gate_entry_payload.put("company_code", "00201");
-                                    gate_entry_payload.put("business_unit", "20100");
-                                    gate_entry_payload.put("unitName", "RSB UNIT - I");
+                                    gate_entry_payload.put("company_code", ConfigurationManager.companyCode);
+                                    gate_entry_payload.put("business_unit", ConfigurationManager.bussinesUnit);
+                                    gate_entry_payload.put("unitName", ConfigurationManager.unitName);
                                     gate_entry_payload.put("source", "OCR");
                                     gate_entry_payload.put("storeId", "Main Store");
                                     gate_entry_payload.put("error_message", "No Suitable Template Found in Master");
                                     JSONObject gate_status = new JSONObject();
                                     gate_status.put("code", 100);
                                     gate_entry_payload.put("status", gate_status);
-                                    String Gate_Number = APBackendAPICall.getGateNumber("GATE01-Inward");
+                                    String Gate_Number = APBackendAPICall.getGateNumber(ConfigurationManager.gateID);
                                     gate_entry_payload.put("gate_number", Gate_Number);
-                                    if (ConfigurationManager.getDeployment().equals("true")) {
+                                    if (ConfigurationManager.deployment.equals("true") && ConfigurationManager.env.equals("PD")) {
                                         SendMail.send("template-not-found", "Template Not Found",Supplier_Object.getInt("AddressBookCode"),Supplier_Object.getString("MailingName"), true, full_source_file_path);
                                     }
                                     APBackendAPICall.postGATEData(gate_entry_payload, full_source_file_path);
@@ -165,7 +164,7 @@ public class OCRBot {
                                     System.out.println("Created Error Folder For Today's date");
                                     skippedFolder.mkdirs();
                                 }
-                                if (ConfigurationManager.getDeployment().equals("true")) {
+                                if (ConfigurationManager.deployment.equals("true") && ConfigurationManager.env.equals("PD")) {
                                     SendMail.send("Error", "Invoice moved to Error",Supplier_Object.getInt("AddressBookCode"),Supplier_Object.getString("MailingName"), true, full_source_file_path);
                                 }
                             }
@@ -181,7 +180,7 @@ public class OCRBot {
                                     System.out.println("Created Error Folder For Today's date");
                                     errorFolder.mkdirs();
                                 }
-                                if (ConfigurationManager.getDeployment().equals("true")) {
+                                if (ConfigurationManager.deployment.equals("true") && ConfigurationManager.env.equals("PD")) {
                                     SendMail.send(parts[0], parts[1], Supplier_Object.optInt("AddressBookCode"),Supplier_Object.optString("MailingName"), true, full_source_file_path);
                                 }
 
@@ -193,7 +192,7 @@ public class OCRBot {
                                     System.out.println("Created Duplicate Folder For Today's date");
                                     duplicateFolder.mkdirs();
                                 }
-                                if (ConfigurationManager.getDeployment().equals("true")) {
+                                if (ConfigurationManager.deployment.equals("true") && ConfigurationManager.env.equals("PD")) {
                                     SendMail.send("duplicate-invoice", "Duplicate Invoice Number found!", Supplier_Object.getInt("AddressBookCode"),Supplier_Object.getString("MailingName"), true, full_source_file_path);
                                 }
                             } else {
@@ -214,8 +213,8 @@ public class OCRBot {
                             }
 
                             targetFolderPath = "";
-                            if (ConfigurationManager.getDeployment().equals("true")) {
-                                targetFolderPath = ConfigurationManager.getSourceFolderPath() + "\\Processed\\"
+                            if (ConfigurationManager.deployment.equals("true")) {
+                                targetFolderPath = ConfigurationManager.sourceFolderPath + "\\Processed\\"
                                         + dateFormat.format(currentDate) + "\\";
                             } else {
                                 targetFolderPath = currentDir + "\\invoices\\Processed\\"
@@ -225,7 +224,7 @@ public class OCRBot {
                         } else {
                             gate_number = fileName;
                             Path targetFilePathForError = new File(targetErrorFolderPath, gate_number).toPath();
-                            if (ConfigurationManager.getDeployment().equals("true")) {   
+                            if (ConfigurationManager.deployment.equals("true") && ConfigurationManager.env.equals("PD")) {   
                                 SendMail.send("vendor-not-found", "Due to GSTIN ,PAN and CIN not present or clear in Invoice", 0, "", true,full_source_file_path);
                             }
                             Files.move(sourceFilePath, targetFilePathForError, StandardCopyOption.REPLACE_EXISTING);
@@ -256,7 +255,7 @@ public class OCRBot {
                 } else {
                     System.out.println("Failed to rename file");
                 }
-                if (ConfigurationManager.getDeployment().equals("true")) {               
+                if (ConfigurationManager.deployment.equals("true") && ConfigurationManager.env.equals("PD")) {               
                     SendMail.send("Bot Down", e.toString(), 0, null, renamed, newFile.getAbsolutePath());
                 }
             // }
