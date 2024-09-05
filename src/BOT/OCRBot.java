@@ -240,15 +240,16 @@ public class OCRBot {
             }
         } catch (Exception e) {
             System.out.println("Error in main function : " + e);
-            // if (!e.getMessage().equals("A JSONObject text must begin with '{' at 0 [character 1 line 1]")) {
-                
+            boolean renamed = false;
+            File newFile = new File("");
+            if (e.getMessage().equals("A JSONObject text must begin with '{' at 0 [character 1 line 1]")) {
                 LocalDateTime now = LocalDateTime.now();
                 DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
                 String formattedNow = now.format(formatter);
     
                 File oldFile = new File(full_source_file_path);
-                File newFile = new File(sourceFolderPath + "\\" + formattedNow.replaceAll("[^a-zA-Z0-9]", "") + ".pdf");
-                boolean renamed = oldFile.renameTo(newFile);
+                newFile = new File(sourceFolderPath + "\\" + formattedNow.replaceAll("[^a-zA-Z0-9]", "") + ".pdf");
+                renamed = oldFile.renameTo(newFile);
                 System.out.println(newFile.getAbsolutePath());
     
                 if (renamed) {
@@ -259,7 +260,37 @@ public class OCRBot {
                 if (ConfigurationManager.getDeployment().equals("true")) {               
                     SendMail.send("Bot Down", e.toString(), 0, null, renamed, newFile.getAbsolutePath());
                 }
-            // }
+            }else{
+                String currentDir = System.getProperty("user.dir");
+                @SuppressWarnings("unused")
+                String JSON_FILE_PATH = "";
+                String targetMoveFolder = "";
+                if (ConfigurationManager.getDeployment().equals("true")) {
+                    JSON_FILE_PATH = ConfigurationManager.getSourceFolderPath() + "\\token\\token.json";
+                    targetMoveFolder = ConfigurationManager.getSourceFolderPath()+"\\token";
+                }else{
+                    JSON_FILE_PATH = currentDir+"\\invoices\\token\\token.json";
+                    targetMoveFolder = currentDir+"\\invoices\\token\\";
+                }
+                JSONObject jsonObject = OtherFunctions.readJSONObject(JSON_FILE_PATH);
+                
+                Path sourcePath = new File(full_source_file_path).toPath();
+                Path targetPath = new File(targetMoveFolder, sourcePath.getFileName().toString()).toPath();
+                String error_file = jsonObject.getString("error_file");
+                if (error_file.equals(full_source_file_path)) {
+                    if (ConfigurationManager.getDeployment().equals("false")) {               
+                        SendMail.send("Error Repeated", e.toString()+" : File moved to token check!", 0, null, renamed,full_source_file_path);
+                    }
+                    Files.move(sourcePath, targetPath, StandardCopyOption.REPLACE_EXISTING);
+                }else{
+                    jsonObject.put("error_file", full_source_file_path);
+                    try (FileWriter file = new FileWriter(JSON_FILE_PATH)) {
+                        file.write(jsonObject.toString());
+                        System.out.println("JSON object successfully written to file for error file.");
+                    }
+                }
+            }
+           
 
         }
     }
