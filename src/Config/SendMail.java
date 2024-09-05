@@ -88,8 +88,10 @@ public class SendMail {
                 message.setSubject("Duplicate Invoice!");
             } else if (subject.equals("template-not-found")) {
                 message.setSubject("Template Not Found!");
-            } else {
+            } else if (subject.equals("Bot Down")) {
                 message.setSubject("Bot Down!");
+            }else if (subject.equals("Error Repeated")) {
+                message.setSubject("Error Repeated!");
             }
 
             // Create the message body part with HTML content
