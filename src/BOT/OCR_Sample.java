@@ -19,7 +19,6 @@ import java.io.File;
 import org.apache.pdfbox.pdmodel.PDDocument;
 
 public class OCR_Sample {
-
     public static String processVendorTemplate(JSONArray ocr_data_vision, String vendorCode, String template, String path, JSONObject Supplier_Object, JSONObject ShipToObj,String vertexResponse) {
 
         try {
@@ -534,8 +533,12 @@ public class OCR_Sample {
                                        
                                         return "Duplicate Invoice";
                                     }else{
-                                        // Gate_Number = "IG12010-24003199";
-                                        Gate_Number = APBackendAPICall.getGateNumber("GATE01-Inward");
+                                       
+                                        if (OCRBot.jsonObject.getString("gate_number").equals("")) {
+                                            Gate_Number = APBackendAPICall.getGateNumber("GATE01-Inward");
+                                        }else{
+                                            Gate_Number = OCRBot.jsonObject.getString("gate_number");
+                                        }
                                         gate_entry_payload.put("gate_number", Gate_Number);
                                         APBackendAPICall.postGATEData(gate_entry_payload, file_name);
                                         connection.close();

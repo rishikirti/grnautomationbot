@@ -91,6 +91,8 @@ public class SendMail {
                 message.setSubject("Bot Down!");
             }else if (subject.equals("Error Repeated")) {
                 message.setSubject("Error Repeated!");
+            }else{
+                message.setSubject(subject);
             }
 
             // Create the message body part with HTML content
