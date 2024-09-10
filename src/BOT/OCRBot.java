@@ -20,6 +20,8 @@ import java.nio.file.Path;
 public class OCRBot {
 
     public static String vertexResponse = "";
+    public static String JSON_FILE_PATH = "";
+    public static JSONObject jsonObject;
     public static void main(String[] args) throws Exception {
         if (args.length > 0) {
             System.out.println("Arguments passed to the program: "+args[0]);
@@ -45,15 +47,21 @@ public class OCRBot {
             System.out.println("Deployment : " + ConfigurationManager.deployment);
 
             SimpleDateFormat dateFormat = new SimpleDateFormat("dd-MMM-yyyy");
-            if (ConfigurationManager.deployment.equals("true")) {
+            // String FolderDateName =targetFolderPath+dateFormat.format(currentDate);
+            // System.out.println(FolderDateName);
+           
+            if (ConfigurationManager.getDeployment().equals("true")) {
                 sourceFolderPath = ConfigurationManager.sourceFolderPath;
                 targetErrorFolderPath = ConfigurationManager.sourceFolderPath + "\\vendor-not-found\\";
                 targetFolderPath = ConfigurationManager.sourceFolderPath + "\\Processed\\"  + dateFormat.format(currentDate) + "\\";
+                JSON_FILE_PATH = ConfigurationManager.sourceFolderPath + "\\token\\token.json";
             } else {
                 sourceFolderPath = currentDir + "\\invoices";
                 targetErrorFolderPath = currentDir + "\\invoices\\vendor-not-found\\";
                 targetFolderPath = currentDir + "\\invoices\\Processed\\" + dateFormat.format(currentDate) + "\\";
+                JSON_FILE_PATH = currentDir+"\\invoices\\token\\token.json";
             }
+            jsonObject = OtherFunctions.readJSONObject(JSON_FILE_PATH);
 
             File DateFolderPath = new File(targetFolderPath);
 
@@ -262,22 +270,18 @@ public class OCRBot {
             }else{
                 String currentDir = System.getProperty("user.dir");
                 @SuppressWarnings("unused")
-                String JSON_FILE_PATH = "";
                 String targetMoveFolder = "";
                 if (ConfigurationManager.getDeployment().equals("true")) {
-                    JSON_FILE_PATH = ConfigurationManager.sourceFolderPath + "\\token\\token.json";
                     targetMoveFolder = ConfigurationManager.sourceFolderPath+"\\token";
                 }else{
-                    JSON_FILE_PATH = currentDir+"\\invoices\\token\\token.json";
                     targetMoveFolder = currentDir+"\\invoices\\token\\";
                 }
-                JSONObject jsonObject = OtherFunctions.readJSONObject(JSON_FILE_PATH);
                 
                 Path sourcePath = new File(full_source_file_path).toPath();
                 Path targetPath = new File(targetMoveFolder, sourcePath.getFileName().toString()).toPath();
                 String error_file = jsonObject.getString("error_file");
                 if (error_file.equals(full_source_file_path)) {
-                    if (ConfigurationManager.getDeployment().equals("false")) {               
+                    if (ConfigurationManager.getDeployment().equals("true")) {               
                         SendMail.send("Error Repeated", e.toString()+" : File moved to token check!", 0, null, renamed,full_source_file_path);
                     }
                     Files.move(sourcePath, targetPath, StandardCopyOption.REPLACE_EXISTING);

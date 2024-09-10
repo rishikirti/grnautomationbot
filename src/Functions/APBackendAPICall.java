@@ -7,11 +7,13 @@ import java.io.FileInputStream;
 import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URL;
-
+import java.io.FileWriter;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import BOT.OCRBot;
 import Config.ConfigurationManager;
+import Config.SendMail;
 
 public class APBackendAPICall {
 
@@ -61,16 +63,7 @@ public class APBackendAPICall {
     }
 
     public static JSONArray getfromLocalAPIArray(String url) throws Exception {
-        JSONObject jsonObject = new JSONObject();
-        String JSON_FILE_PATH = "";
-        String currentDir = System.getProperty("user.dir");
-        if (ConfigurationManager.deployment.equals("true")) {
-            JSON_FILE_PATH = ConfigurationManager.sourceFolderPath + "\\token\\token.json";
-        } else {
-            JSON_FILE_PATH = currentDir + "\\invoices\\token\\token.json";
-        }
-        jsonObject = OtherFunctions.readJSONObject(JSON_FILE_PATH);
-        String authToken = jsonObject.getString("backend_token");
+        String authToken = OCRBot.jsonObject.getString("backend_token");
 
         URL obj = new URL(url);
         HttpURLConnection connection = (HttpURLConnection) obj.openConnection();
@@ -94,7 +87,7 @@ public class APBackendAPICall {
             in.close();
             return new JSONArray(response.toString());
         } else if (responseCode == 498 || responseCode == 401) {
-            OtherFunctions.updateBackendTokenAndRetry(JSON_FILE_PATH, jsonObject, JSON_FILE_PATH);
+            OtherFunctions.updateBackendTokenAndRetry(OCRBot.JSON_FILE_PATH, OCRBot.jsonObject, OCRBot.JSON_FILE_PATH);
             return getfromLocalAPIArray(url);
 
         } else {
@@ -104,18 +97,8 @@ public class APBackendAPICall {
     }
 
     public static JSONObject getDuplicateCheck(String url) throws Exception {
-        JSONObject jsonObject = new JSONObject();
-        String JSON_FILE_PATH = "";
-        String currentDir = System.getProperty("user.dir");
-        if (ConfigurationManager.deployment.equals("true")) {
-            JSON_FILE_PATH = ConfigurationManager.sourceFolderPath + "\\token\\token.json";
-        } else {
-            JSON_FILE_PATH = currentDir + "\\invoices\\token\\token.json";
-        }
-        jsonObject = OtherFunctions.readJSONObject(JSON_FILE_PATH);
-        String authToken = jsonObject.getString("backend_token");
-
-
+       
+        String authToken = OCRBot.jsonObject.getString("backend_token");
         URL obj = new URL(url);
         HttpURLConnection connection = (HttpURLConnection) obj.openConnection();
 
@@ -143,7 +126,7 @@ public class APBackendAPICall {
             in.close();
             return new JSONObject(response.toString());
         } else if (responseCode == 498 || responseCode == 401) {
-            OtherFunctions.updateBackendTokenAndRetry(JSON_FILE_PATH, jsonObject, JSON_FILE_PATH);
+            OtherFunctions.updateBackendTokenAndRetry(OCRBot.JSON_FILE_PATH, OCRBot.jsonObject, OCRBot.JSON_FILE_PATH);
             return getDuplicateCheck(url);
         } else {
             // Handle the error response here if needed
@@ -156,16 +139,8 @@ public class APBackendAPICall {
         String apiUrl = ConfigurationManager.backendBaseURL + "/ap_automation_backend/gate/addgate";
         URL url = new URL(apiUrl);
      
-        JSONObject jsonObject = new JSONObject();
-        String JSON_FILE_PATH = "";
-        String currentDir = System.getProperty("user.dir");
-        if (ConfigurationManager.deployment.equals("true")) {
-            JSON_FILE_PATH = ConfigurationManager.sourceFolderPath + "\\token\\token.json";
-        } else {
-            JSON_FILE_PATH = currentDir + "\\invoices\\token\\token.json";
-        }
-        jsonObject = OtherFunctions.readJSONObject(JSON_FILE_PATH);
-        String authToken = jsonObject.getString("backend_token");
+        
+        String authToken = OCRBot.jsonObject.getString("backend_token");
         authToken = "Bearer " + authToken;
 
         HttpURLConnection connection = (HttpURLConnection) url.openConnection();
@@ -198,6 +173,7 @@ public class APBackendAPICall {
 
         // Get response
         int responseCode = connection.getResponseCode();
+        System.out.println(responseCode);
         StringBuilder response = new StringBuilder();
         if (responseCode == HttpURLConnection.HTTP_OK) {
             BufferedReader in = new BufferedReader(new InputStreamReader(connection.getInputStream()));
@@ -206,10 +182,29 @@ public class APBackendAPICall {
                 response.append(line);
             }
             in.close();
+            if (!OCRBot.jsonObject.getString("gate_number").equals("")) {
+                OCRBot.jsonObject.put("gate_number", "");
+                try (FileWriter file = new FileWriter(OCRBot.JSON_FILE_PATH)) {
+                    file.write(OCRBot.jsonObject.toString());
+                    System.out.println("Gate Number removed from json!");
+                }
+            }
         }else if (responseCode == 498 || responseCode == 401) {
-            OtherFunctions.updateBackendTokenAndRetry(JSON_FILE_PATH, jsonObject, JSON_FILE_PATH);
+            OtherFunctions.updateBackendTokenAndRetry(OCRBot.JSON_FILE_PATH, OCRBot.jsonObject, OCRBot.JSON_FILE_PATH);
             return postGATEData(input_payload,filename);
-        } else {
+        }else if (responseCode == 207) {
+            System.out.println("Gate Number skipped : "+input_payload.get("gate_number"));
+            if (ConfigurationManager.getDeployment().equals("true")) {               
+                SendMail.send(input_payload.get("gate_number")+" Skipped!","Gate Number Skipped!",  Integer.parseInt(input_payload.getString("vendor_code")), input_payload.getString("vendorname"), false,filename);
+            }
+            OCRBot.jsonObject.put("gate_number", input_payload.get("gate_number"));
+            try (FileWriter file = new FileWriter(OCRBot.JSON_FILE_PATH)) {
+                file.write(OCRBot.jsonObject.toString());
+                System.out.println("Gate Number Updated in json.");
+                throw new RuntimeException("Request failed. HTTP Code: " + responseCode);
+            }
+            
+        }else {
             throw new RuntimeException("Request failed. HTTP Code: " + responseCode);
         }
 
