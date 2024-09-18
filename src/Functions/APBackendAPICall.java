@@ -135,6 +135,13 @@ public class APBackendAPICall {
     }
 
     public static String postGATEData(JSONObject input_payload, String filename) throws Exception {
+        String Gate_Number = "";
+        if (OCRBot.jsonObject.getString("gate_number").equals("")) {
+            Gate_Number = APBackendAPICall.getGateNumber("GATE01-Inward");
+        }else{
+            Gate_Number = OCRBot.jsonObject.getString("gate_number");
+        }
+        input_payload.put("gate_number", Gate_Number);
         String boundary = Long.toHexString(System.currentTimeMillis()); // Just generate some unique random value.
         String apiUrl = ConfigurationManager.backendBaseURL + "/ap_automation_backend/gate/addgate";
         URL url = new URL(apiUrl);
@@ -208,7 +215,7 @@ public class APBackendAPICall {
             throw new RuntimeException("Request failed. HTTP Code: " + responseCode);
         }
 
-        return response.toString();
+        return Gate_Number;
     }
 
     public static String getGateNumber(String input) throws Exception {

@@ -147,13 +147,11 @@ public class OCRBot {
                                     JSONObject gate_status = new JSONObject();
                                     gate_status.put("code", 100);
                                     gate_entry_payload.put("status", gate_status);
-                                    String Gate_Number = APBackendAPICall.getGateNumber(ConfigurationManager.gateID);
-                                    gate_entry_payload.put("gate_number", Gate_Number);
-                                    if (ConfigurationManager.deployment.equals("true") && ConfigurationManager.env.equals("PD")) {
+                                    
+                                    if (ConfigurationManager.getDeployment().equals("true")) {
                                         SendMail.send("template-not-found", "Template Not Found",Supplier_Object.getInt("AddressBookCode"),Supplier_Object.getString("MailingName"), true, full_source_file_path);
                                     }
-                                    APBackendAPICall.postGATEData(gate_entry_payload, full_source_file_path);
-                                    gate_number = Gate_Number;
+                                    gate_number = APBackendAPICall.postGATEData(gate_entry_payload, full_source_file_path);
                                 } else {
                                     System.out.println("Bill Found ");
                                     gate_number = OCR_Sample.processVendorTemplate(ocr_data_vision, vendorCode, template, full_source_file_path, Supplier_Object,Supplier_Object.getJSONObject("ShipToObj"),vertexResponse);
@@ -264,8 +262,8 @@ public class OCRBot {
                 } else {
                     System.out.println("Failed to rename file");
                 }
-                if (ConfigurationManager.deployment.equals("true") && ConfigurationManager.env.equals("PD")) {               
-                    SendMail.send("Bot Down", e.toString(), 0, null, renamed, newFile.getAbsolutePath());
+                if (ConfigurationManager.getDeployment().equals("true")) {               
+                    // SendMail.send("Bot Down", e.toString(), 0, null, renamed, newFile.getAbsolutePath());
                 }
             }else{
                 String currentDir = System.getProperty("user.dir");
