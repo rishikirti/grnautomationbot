@@ -470,7 +470,7 @@ public class OCR_Sample {
                           
 
                             try {
-                                String Gate_Number = "";
+                                String Gate_Number = null;
 
                                 PDDocument document = PDDocument.load(new File(file_name));
                                 int pageCount = document.getNumberOfPages();
@@ -533,14 +533,7 @@ public class OCR_Sample {
                                        
                                         return "Duplicate Invoice";
                                     }else{
-                                       
-                                        if (OCRBot.jsonObject.getString("gate_number").equals("")) {
-                                            Gate_Number = APBackendAPICall.getGateNumber("GATE01-Inward");
-                                        }else{
-                                            Gate_Number = OCRBot.jsonObject.getString("gate_number");
-                                        }
-                                        gate_entry_payload.put("gate_number", Gate_Number);
-                                        APBackendAPICall.postGATEData(gate_entry_payload, file_name);
+                                        Gate_Number = APBackendAPICall.postGATEData(gate_entry_payload, file_name);
                                         connection.close();
                                         return Gate_Number;
                                     }
@@ -584,10 +577,7 @@ public class OCR_Sample {
                                         connection.close();
                                         return "Duplicate Invoice";
                                     }else{
-                                        Gate_Number = APBackendAPICall.getGateNumber("GATE01-Inward");
-                                        documentAI_payload.put("gate_number", Gate_Number);
-                                        APBackendAPICall.postGATEData(documentAI_payload, file_name);
-
+                                        Gate_Number = APBackendAPICall.postGATEData(documentAI_payload, file_name);
                                         connection.close();
                                         return Gate_Number;
                                     }
