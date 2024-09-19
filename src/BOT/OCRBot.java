@@ -20,13 +20,15 @@ import java.nio.file.Path;
 public class OCRBot {
 
     public static String vertexResponse = "";
+    public static String JSON_FILE_PATH = "";
+    public static JSONObject jsonObject;
     public static void main(String[] args) throws Exception {
         if (args.length > 0) {
             System.out.println("Arguments passed to the program: "+args[0]);
             ConfigurationManager.setPropertyFileName(args[0]);
         } else {
             System.out.println("No arguments were passed to the program.");
-            ConfigurationManager.setPropertyFileName("PY");   
+            ConfigurationManager.setPropertyFileName("DV");   
         }
         
         String full_source_file_path = "";
@@ -46,15 +48,19 @@ public class OCRBot {
             SimpleDateFormat dateFormat = new SimpleDateFormat("dd-MMM-yyyy");
             // String FolderDateName =targetFolderPath+dateFormat.format(currentDate);
             // System.out.println(FolderDateName);
+           
             if (ConfigurationManager.getDeployment().equals("true")) {
                 sourceFolderPath = ConfigurationManager.getSourceFolderPath();
                 targetErrorFolderPath = ConfigurationManager.getSourceFolderPath() + "\\vendor-not-found\\";
                 targetFolderPath = ConfigurationManager.getSourceFolderPath() + "\\Processed\\"  + dateFormat.format(currentDate) + "\\";
+                JSON_FILE_PATH = ConfigurationManager.getSourceFolderPath() + "\\token\\token.json";
             } else {
                 sourceFolderPath = currentDir + "\\invoices";
                 targetErrorFolderPath = currentDir + "\\invoices\\vendor-not-found\\";
                 targetFolderPath = currentDir + "\\invoices\\Processed\\" + dateFormat.format(currentDate) + "\\";
+                JSON_FILE_PATH = currentDir+"\\invoices\\token\\token.json";
             }
+            jsonObject = OtherFunctions.readJSONObject(JSON_FILE_PATH);
 
             File DateFolderPath = new File(targetFolderPath);
 
@@ -140,13 +146,11 @@ public class OCRBot {
                                     JSONObject gate_status = new JSONObject();
                                     gate_status.put("code", 100);
                                     gate_entry_payload.put("status", gate_status);
-                                    String Gate_Number = APBackendAPICall.getGateNumber("GATE01-Inward");
-                                    gate_entry_payload.put("gate_number", Gate_Number);
+                                    
                                     if (ConfigurationManager.getDeployment().equals("true")) {
                                         SendMail.send("template-not-found", "Template Not Found",Supplier_Object.getInt("AddressBookCode"),Supplier_Object.getString("MailingName"), true, full_source_file_path);
                                     }
-                                    APBackendAPICall.postGATEData(gate_entry_payload, full_source_file_path);
-                                    gate_number = Gate_Number;
+                                    gate_number = APBackendAPICall.postGATEData(gate_entry_payload, full_source_file_path);
                                 } else {
                                     System.out.println("Bill Found ");
                                     gate_number = OCR_Sample.processVendorTemplate(ocr_data_vision, vendorCode, template, full_source_file_path, Supplier_Object,Supplier_Object.getJSONObject("ShipToObj"),vertexResponse);
@@ -240,15 +244,16 @@ public class OCRBot {
             }
         } catch (Exception e) {
             System.out.println("Error in main function : " + e);
-            // if (!e.getMessage().equals("A JSONObject text must begin with '{' at 0 [character 1 line 1]")) {
-                
+            boolean renamed = false;
+            File newFile = new File("");
+            if (e.getMessage().equals("A JSONObject text must begin with '{' at 0 [character 1 line 1]")) {
                 LocalDateTime now = LocalDateTime.now();
                 DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
                 String formattedNow = now.format(formatter);
     
                 File oldFile = new File(full_source_file_path);
-                File newFile = new File(sourceFolderPath + "\\" + formattedNow.replaceAll("[^a-zA-Z0-9]", "") + ".pdf");
-                boolean renamed = oldFile.renameTo(newFile);
+                newFile = new File(sourceFolderPath + "\\" + formattedNow.replaceAll("[^a-zA-Z0-9]", "") + ".pdf");
+                renamed = oldFile.renameTo(newFile);
                 System.out.println(newFile.getAbsolutePath());
     
                 if (renamed) {
@@ -257,9 +262,35 @@ public class OCRBot {
                     System.out.println("Failed to rename file");
                 }
                 if (ConfigurationManager.getDeployment().equals("true")) {               
-                    SendMail.send("Bot Down", e.toString(), 0, null, renamed, newFile.getAbsolutePath());
+                    // SendMail.send("Bot Down", e.toString(), 0, null, renamed, newFile.getAbsolutePath());
                 }
-            // }
+            }else{
+                String currentDir = System.getProperty("user.dir");
+                @SuppressWarnings("unused")
+                String targetMoveFolder = "";
+                if (ConfigurationManager.getDeployment().equals("true")) {
+                    targetMoveFolder = ConfigurationManager.getSourceFolderPath()+"\\token";
+                }else{
+                    targetMoveFolder = currentDir+"\\invoices\\token\\";
+                }
+                
+                Path sourcePath = new File(full_source_file_path).toPath();
+                Path targetPath = new File(targetMoveFolder, sourcePath.getFileName().toString()).toPath();
+                String error_file = jsonObject.getString("error_file");
+                if (error_file.equals(full_source_file_path)) {
+                    if (ConfigurationManager.getDeployment().equals("true")) {               
+                        SendMail.send("Error Repeated", e.toString()+" : File moved to token check!", 0, null, renamed,full_source_file_path);
+                    }
+                    Files.move(sourcePath, targetPath, StandardCopyOption.REPLACE_EXISTING);
+                }else{
+                    jsonObject.put("error_file", full_source_file_path);
+                    try (FileWriter file = new FileWriter(JSON_FILE_PATH)) {
+                        file.write(jsonObject.toString());
+                        System.out.println("JSON object successfully written to file for error file.");
+                    }
+                }
+            }
+           
 
         }
     }

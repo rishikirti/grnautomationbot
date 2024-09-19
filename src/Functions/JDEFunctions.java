@@ -267,22 +267,13 @@ public class JDEFunctions {
     }
 
     public static String sendJDEGetRequest(String apiUrl, String type) throws Exception {
-        JSONObject jsonObject = new JSONObject();
-        String JSON_FILE_PATH = "";
         StringBuilder response = new StringBuilder();
         System.out.println(apiUrl);
         URL url = new URL(apiUrl);
         HttpURLConnection connection = (HttpURLConnection) url.openConnection();
 
         if (type.equalsIgnoreCase("Backend")) {
-            String currentDir = System.getProperty("user.dir");
-            if (ConfigurationManager.getDeployment().equals("true")) {
-                JSON_FILE_PATH = ConfigurationManager.getSourceFolderPath() + "\\token\\token.json";
-            } else {
-                JSON_FILE_PATH = currentDir + "\\invoices\\token\\token.json";
-            }
-            jsonObject = OtherFunctions.readJSONObject(JSON_FILE_PATH);
-            String authToken = jsonObject.getString("backend_token");
+            String authToken = OCRBot.jsonObject.getString("backend_token");
             authToken = "Bearer " + authToken;
             connection.setRequestProperty("Authorization", authToken);
 
@@ -309,7 +300,7 @@ public class JDEFunctions {
             in.close();
         } else if (responseCode == 498 || responseCode == 401) {
             if (type.equalsIgnoreCase("Backend")) {
-                OtherFunctions.updateBackendTokenAndRetry(JSON_FILE_PATH, jsonObject, JSON_FILE_PATH);
+                OtherFunctions.updateBackendTokenAndRetry(OCRBot.JSON_FILE_PATH, OCRBot.jsonObject, OCRBot.JSON_FILE_PATH);
                 return sendJDEGetRequest(apiUrl, type);
             }
         }else{

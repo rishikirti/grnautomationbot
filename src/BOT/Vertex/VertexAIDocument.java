@@ -16,6 +16,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import BOT.DocumentAI;
+import BOT.OCRBot;
 import Config.ConfigurationManager;
 import Functions.OtherFunctions;
 
@@ -237,25 +238,10 @@ public class VertexAIDocument {
     }
 
 
-    
-    static String JSON_FILE_PATH = "";
     public static String VertexAIPostRequest(String file_name) throws IOException {
-        String currentDir = System.getProperty("user.dir");
-
-        if (ConfigurationManager.getDeployment().equals("true")) {
-            JSON_FILE_PATH = ConfigurationManager.getSourceFolderPath() + "\\token\\token.json";
-        }else{
-            JSON_FILE_PATH = currentDir+"\\invoices\\token\\token.json";
-        }
-
         String pdfFileName = file_name;
         StringBuilder response = new StringBuilder();
-
-        // Read the JSON file
-        JSONObject jsonObject = OtherFunctions.readJSONObject(JSON_FILE_PATH);
-
-        // Get the value of vertex_token
-        String vertexToken = jsonObject.getString("vertex_token");
+        String vertexToken = OCRBot.jsonObject.getString("vertex_token");
 
         String apiUrl = ConfigurationManager.getVertexURL();
         URL url = new URL(apiUrl);
@@ -293,7 +279,7 @@ public class VertexAIDocument {
                 }
             } else if (responseCode == HttpURLConnection.HTTP_UNAUTHORIZED) {
                 // Update token and retry
-                return updateTokenAndRetry(file_name, jsonObject);
+                return updateTokenAndRetry(file_name,OCRBot.jsonObject);
             } else {
                 System.out.println("HTTP request failed with response code: " + responseCode);
             }
@@ -315,7 +301,7 @@ public class VertexAIDocument {
 
         jsonObject.put("vertex_token", token);
 
-        try (FileWriter file = new FileWriter(JSON_FILE_PATH)) {
+        try (FileWriter file = new FileWriter(OCRBot.JSON_FILE_PATH)) {
             file.write(jsonObject.toString());
             System.out.println("JSON object successfully written to file.");
         }

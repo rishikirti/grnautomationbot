@@ -318,12 +318,11 @@ public class STOT {
             System.out.println("Duplicate Scan Found ");
             return "Duplicate Invoice";
         } else {
-            String Gate_Number = APBackendAPICall.getGateNumber("GATE01-Inward");
-            gate_entry_payload.put("gate_number", Gate_Number);
+            
 
             System.out.println(gate_entry_payload);
-            APBackendAPICall.postGATEData(gate_entry_payload, file_name);
-            return Gate_Number;
+    
+            return APBackendAPICall.postGATEData(gate_entry_payload, file_name);
         }
     }
 
