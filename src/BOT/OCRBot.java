@@ -50,7 +50,7 @@ public class OCRBot {
             // String FolderDateName =targetFolderPath+dateFormat.format(currentDate);
             // System.out.println(FolderDateName);
            
-            if (ConfigurationManager.getDeployment().equals("true")) {
+            if (ConfigurationManager.deployment.equals("true")) {
                 sourceFolderPath = ConfigurationManager.sourceFolderPath;
                 targetErrorFolderPath = ConfigurationManager.sourceFolderPath + "\\vendor-not-found\\";
                 targetFolderPath = ConfigurationManager.sourceFolderPath + "\\Processed\\"  + dateFormat.format(currentDate) + "\\";
@@ -148,7 +148,7 @@ public class OCRBot {
                                     gate_status.put("code", 100);
                                     gate_entry_payload.put("status", gate_status);
                                     
-                                    if (ConfigurationManager.getDeployment().equals("true")) {
+                                    if (ConfigurationManager.deployment.equals("true") &&  ConfigurationManager.env.equals("PD")) {
                                         SendMail.send("template-not-found", "Template Not Found",Supplier_Object.getInt("AddressBookCode"),Supplier_Object.getString("MailingName"), true, full_source_file_path);
                                     }
                                     gate_number = APBackendAPICall.postGATEData(gate_entry_payload, full_source_file_path);
@@ -262,14 +262,14 @@ public class OCRBot {
                 } else {
                     System.out.println("Failed to rename file");
                 }
-                if (ConfigurationManager.getDeployment().equals("true")) {               
+                if (ConfigurationManager.deployment.equals("true")) {               
                     // SendMail.send("Bot Down", e.toString(), 0, null, renamed, newFile.getAbsolutePath());
                 }
             }else{
                 String currentDir = System.getProperty("user.dir");
                 @SuppressWarnings("unused")
                 String targetMoveFolder = "";
-                if (ConfigurationManager.getDeployment().equals("true")) {
+                if (ConfigurationManager.deployment.equals("true")) {
                     targetMoveFolder = ConfigurationManager.sourceFolderPath+"\\token";
                 }else{
                     targetMoveFolder = currentDir+"\\invoices\\token\\";
@@ -279,8 +279,8 @@ public class OCRBot {
                 Path targetPath = new File(targetMoveFolder, sourcePath.getFileName().toString()).toPath();
                 String error_file = jsonObject.getString("error_file");
                 if (error_file.equals(full_source_file_path)) {
-                    if (ConfigurationManager.getDeployment().equals("true")) {               
-                        SendMail.send("Error Repeated", e.toString()+" : File moved to token check!", 0, null, renamed,full_source_file_path);
+                    if (ConfigurationManager.deployment.equals("true") && ConfigurationManager.env.equals("PY")) {               
+                        SendMail.send("Error Repeated", e.toString()+" : File moved to token check! \n Company code : "+ConfigurationManager.companyCode+"\n ENV : "+ConfigurationManager.env, 0, null, renamed,full_source_file_path);
                     }
                     Files.move(sourcePath, targetPath, StandardCopyOption.REPLACE_EXISTING);
                 }else{

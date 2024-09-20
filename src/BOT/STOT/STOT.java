@@ -468,8 +468,7 @@ public class STOT {
             System.out.println("Duplicate Scan Found ");
             return "Duplicate Invoice";
         } else {
-            String Gate_Number = APBackendAPICall.getGateNumber(ConfigurationManager.gateID);
-            gate_entry_payload.put("gate_number", Gate_Number);
+           
             System.out.println(gate_entry_payload);
             APBackendAPICall.postGATEData(gate_entry_payload, file_name);
         }
