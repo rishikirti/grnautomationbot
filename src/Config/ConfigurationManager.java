@@ -39,6 +39,9 @@ public class ConfigurationManager {
     public static String DBUsername = "";
     public static String DBPassword = "";
 
+    public static String defaultStore = "";
+    public static String defaultDCStore = "";
+
     public static void setPropertyFileName(String[] args) {
         propertyFileName = args[0]+propertyFileName;
         env = args[0];
@@ -72,6 +75,9 @@ public class ConfigurationManager {
             DBURL = json.getJSONObject("data").getString("dburl");
             DBUsername = json.getJSONObject("data").getString("dbusername");
             DBPassword = json.getJSONObject("data").getString("dbpassword");
+
+            defaultStore = json.getJSONObject("data").getString("defaultStore");
+            defaultDCStore = json.getJSONObject("data").getString("defaultDCStore");
 
         } catch (Exception e) {
             e.printStackTrace();

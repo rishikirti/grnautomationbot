@@ -149,7 +149,7 @@ public class OCR_Sample {
                                 } else if (label.equalsIgnoreCase("DELIVERY_CHALLAN_NUMBER")) {
                                     VendorInvoice_Info.put("DCNumber", REGEXFunctions.cleanString(description));
                                     VendorInvoice_Info.put("TransactionType", "Job_Work");
-                                    VendorInvoice_Info.put("StoreID", "Job Offloading");
+                                    VendorInvoice_Info.put("StoreID", ConfigurationManager.defaultDCStore);
                                 } else if (label.equalsIgnoreCase("WORK_ORDER_NUMBER")) {
                                     VendorInvoice_Info.put("WorkOrderNumber", REGEXFunctions.cleanString(description));
                                 } else {
@@ -228,7 +228,7 @@ public class OCR_Sample {
                                 } else if (label.equalsIgnoreCase("DELIVERY_CHALLAN_NUMBER")) {
                                     VendorInvoice_Info.put("DCNumber", REGEXFunctions.cleanString(description_2));
                                     VendorInvoice_Info.put("TransactionType", "Job_Work");
-                                    VendorInvoice_Info.put("StoreID", "Job Offloading");
+                                    VendorInvoice_Info.put("StoreID", ConfigurationManager.defaultDCStore);
                                 } else if (label.equalsIgnoreCase("WORK_ORDER_NUMBER")) {
                                     VendorInvoice_Info.put("WorkOrderNumber", REGEXFunctions.cleanString(description_2));
                                 } else {
@@ -394,7 +394,7 @@ public class OCR_Sample {
                         gate_entry_payload.put("source", "OCR");
                         gate_entry_payload.put("tds_code", "");
                         gate_entry_payload.put("eway_Bill", VendorInvoice_Info.optString("EwayBill_Number", ""));
-                        gate_entry_payload.put("storeId", VendorInvoice_Info.optString("StoreID", "Main Store"));
+                        gate_entry_payload.put("storeId", VendorInvoice_Info.optString("StoreID", ConfigurationManager.defaultStore));
 
                         gate_entry_payload.put("billto_name", BillTo_Obj.optString("MailingName", ""));
                         gate_entry_payload.put("billto_address1", BillTo_Obj.optString("AddressLine1", ""));

@@ -583,7 +583,7 @@ public class JDEFunctions {
             JSONObject firstRow = rowset.getJSONObject(0);
             return firstRow.optInt("F75I210_AN8");
         } else if (rowset.length() > 1) {
-            return getInvoiceVendorCode(rowset, "GSTIN");
+            return getInvoiceVendorCode(rowset, "GSTIN","F75I210_AN8");
         }
         return 0; // No data or no F75I210_AN8 value found
     }
@@ -602,12 +602,12 @@ public class JDEFunctions {
             JSONObject firstRow = rowset.getJSONObject(0);
             return firstRow.optInt(table + "_AN8");
         } else if (rowset.length() > 1) {
-            return getInvoiceVendorCode(rowset, "PAN");
+            return getInvoiceVendorCode(rowset, "PAN","F75I211_AN8");
         }
         return 0; // No data or no F75I210_AN8 value found
     }
 
-    public static int getInvoiceVendorCode(JSONArray rowset, String msg) throws IOException {
+    public static int getInvoiceVendorCode(JSONArray rowset, String msg,String tableName) throws IOException {
         System.out.println("Multiple Vendor code present on same " + msg + ".");
 
         String vertexResponse = "";
@@ -647,14 +647,14 @@ public class JDEFunctions {
             System.out.println("Vendor code found on GSTIN : " + rowset);
             for (int i = 0; i < rowset.length(); i++) {
                 JSONObject firstRow = rowset.getJSONObject(i);
-                System.out.println(uniqueValuesList.get(0).contains(firstRow.get("F75I210_AN8").toString()));
-                if (uniqueValuesList.get(0).contains(firstRow.get("F75I210_AN8").toString())) {
-                    return firstRow.optInt("F75I210_AN8");
+                System.out.println(uniqueValuesList.get(0).contains(firstRow.get(tableName).toString()));
+                if (uniqueValuesList.get(0).contains(firstRow.get(tableName).toString())) {
+                    return firstRow.optInt(tableName);
                 }
             }
         }
         JSONObject firstRow = rowset.getJSONObject(0);
-        return firstRow.optInt("F75I210_AN8");
+        return firstRow.optInt(tableName);
     }
 
     

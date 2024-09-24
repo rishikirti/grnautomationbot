@@ -142,7 +142,7 @@ public class OCRBot {
                                     gate_entry_payload.put("business_unit", ConfigurationManager.bussinesUnit);
                                     gate_entry_payload.put("unitName", ConfigurationManager.unitName);
                                     gate_entry_payload.put("source", "OCR");
-                                    gate_entry_payload.put("storeId", "Main Store");
+                                    gate_entry_payload.put("storeId", ConfigurationManager.defaultStore);
                                     gate_entry_payload.put("error_message", "No Suitable Template Found in Master");
                                     JSONObject gate_status = new JSONObject();
                                     gate_status.put("code", 100);

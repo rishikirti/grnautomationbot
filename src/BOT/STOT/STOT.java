@@ -222,7 +222,7 @@ public class STOT {
         gate_entry_payload.put("source", "OCR");
         gate_entry_payload.put("tds_code", "");
 
-        gate_entry_payload.put("storeId", "Main Store");
+        gate_entry_payload.put("storeId", ConfigurationManager.defaultStore);
 
         gate_entry_payload.put("billto_name", BillTo_Obj.optString("MailingName", ""));
         gate_entry_payload.put("billto_address1", BillTo_Obj.optString("AddressLine1", ""));
@@ -370,7 +370,7 @@ public class STOT {
         gate_entry_payload.put("source", "OCR");
         gate_entry_payload.put("tds_code", "");
 
-        gate_entry_payload.put("storeId", "Main Store");
+        gate_entry_payload.put("storeId", ConfigurationManager.defaultStore);
 
         gate_entry_payload.put("billto_name", BillTo_Obj.optString("MailingName", ""));
         gate_entry_payload.put("billto_address1", BillTo_Obj.optString("AddressLine1", ""));
