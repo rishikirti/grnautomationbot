@@ -628,6 +628,7 @@ public class JDEFunctions {
         String vendorcode = vertex_payload.getString("vendor_code");
         String vendorNo = vertex_payload.getString("Vendor_No");
         String suppliersRef = vertex_payload.getString("supplier's_Ref");
+        String supplierCode = vertex_payload.getString("supplier_code");
 
         Set<String> uniqueValues = new HashSet<>();
 
@@ -639,6 +640,9 @@ public class JDEFunctions {
         }
         if (!suppliersRef.isEmpty()) {
             uniqueValues.add(suppliersRef.replaceAll("[^0-9]", ""));
+        }
+        if (!supplierCode.isEmpty()) {
+            uniqueValues.add(supplierCode.replaceAll("[^0-9]", ""));
         }
 
         List<String> uniqueValuesList = new ArrayList<>(uniqueValues);

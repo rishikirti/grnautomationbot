@@ -333,6 +333,13 @@ public class OCR_Sample {
                         JSONObject gate_entry_payload = new JSONObject();
                         // JSONArray gateDetails = new JSONArray();
                         // JSONObject gate_entry_line_payload = new JSONObject();
+                        try {
+                            System.out.println(VendorInvoice_Info.getString("Invoice_Number"));
+                            System.out.println(VendorInvoice_Info.getString("Invoice_Date"));
+                        } catch (Exception e) {
+                            VendorInvoice_Info.put("Invoice_Number", "");
+                            VendorInvoice_Info.put("Invoice_Date", "");
+                        }
                         gate_entry_payload.put("invoice_number",  REGEXFunctions.removeSpaces(VendorInvoice_Info.getString("Invoice_Number")));
                         gate_entry_payload.put("po_number", VendorInvoice_Info.optInt("PO_Number", 0));
                         gate_entry_payload.put("po_type", VendorInvoice_Info.optString("PO_Type", ""));
