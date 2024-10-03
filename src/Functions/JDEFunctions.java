@@ -602,7 +602,7 @@ public class JDEFunctions {
             JSONObject firstRow = rowset.getJSONObject(0);
             return firstRow.optInt(table + "_AN8");
         } else if (rowset.length() > 1) {
-            return getInvoiceVendorCode(rowset, "PAN","F75I211_AN8");
+            return getInvoiceVendorCode(rowset, "PAN",table + "_AN8");
         }
         return 0; // No data or no F75I210_AN8 value found
     }
