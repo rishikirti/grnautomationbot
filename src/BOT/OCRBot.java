@@ -118,11 +118,11 @@ public class OCRBot {
 
                         Path sourceFilePath = file.toPath();
                         if (!Supplier_Object.isEmpty() && !vendorCode.equals("0")) {
-
-                            System.out.println(vendorCode);
+                            System.out.println(Supplier_Object.optInt("AddressBookCode"));
                             System.out.println(Supplier_Object.optString("MailingName"));
-
                             if (!Supplier_Object.has("Error")) {
+                                
+                         
                                 if (Supplier_Object.getString("SupplierType").equalsIgnoreCase("InterCompany")) {
                                     gate_number = STOT.processSTOT(
                                             Supplier_Object.getJSONObject("ShipToObj"), Supplier_Object,
@@ -138,24 +138,24 @@ public class OCRBot {
                                     }
                                     gate_entry_payload.put("vendorname", Supplier_Object.optString("MailingName", ""));
                                     gate_entry_payload.put("in_time", formattedTime);
-                                    gate_entry_payload.put("company_code", ConfigurationManager.companyCode);
-                                    gate_entry_payload.put("business_unit", ConfigurationManager.bussinesUnit);
-                                    gate_entry_payload.put("unitName", ConfigurationManager.unitName);
+                                    gate_entry_payload.put("company_code", "00201");
+                                    gate_entry_payload.put("business_unit", "20100");
                                     gate_entry_payload.put("source", "OCR");
-                                    gate_entry_payload.put("storeId", ConfigurationManager.defaultStore);
+                                    gate_entry_payload.put("unitName", "RSB UNIT - I");
+                                    gate_entry_payload.put("storeId", "Main Store");
                                     gate_entry_payload.put("error_message", "No Suitable Template Found in Master");
                                     JSONObject gate_status = new JSONObject();
                                     gate_status.put("code", 100);
                                     gate_entry_payload.put("status", gate_status);
-                                    
-                                    if (ConfigurationManager.deployment.equals("true") &&  ConfigurationManager.env.equals("PD")) {
+                                    if (ConfigurationManager.deployment.equals("true")) {
                                         SendMail.send("template-not-found", "Template Not Found",Supplier_Object.getInt("AddressBookCode"),Supplier_Object.getString("MailingName"), true, full_source_file_path);
                                     }
+                                    
                                     gate_number = APBackendAPICall.postGATEData(gate_entry_payload, full_source_file_path);
                                 } else {
                                     System.out.println("Bill Found ");
-                                    gate_number = OCR_Sample.processVendorTemplate(ocr_data_vision, vendorCode, template, full_source_file_path, Supplier_Object,Supplier_Object.getJSONObject("ShipToObj"),vertexResponse);
-                                }   
+                                    gate_number = OCR_Sample.processVendorTemplate(ocr_data_vision, vendorCode, template, full_source_file_path, Supplier_Object,Supplier_Object.getJSONObject("BillToObj"),Supplier_Object.getJSONObject("ShipToObj"),vertexResponse);
+                                }
                             }else{
                                 System.out.println(Supplier_Object.getString("Error"));
                                 gate_number = Supplier_Object.getString("Error");
