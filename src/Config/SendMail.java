@@ -27,17 +27,32 @@ public class SendMail {
         String[] toRecipients;
         String[] ccRecipients;
 
-        // Change recipients based on the subject
-        if (subject.equals("Error") || subject.equals("vendor-not-found") || subject.equals("duplicate-invoice")) {
-            toRecipients = new String[] { "amit.kar@rsbglobal.com", "antim.kumari@rsbglobal.com", "subhasish.das@rsbglobal.com"};
-            ccRecipients = new String[] { "Gaurav.Sahu@kirtitec.com","aditya.chauhan@kirtitec.com","shubham.nagar@kirtitec.com", "shashi.rai@kirtitec.com","piyush.koley@kirtitec.com", "ashish.kumar@kirtitec.com" };
-        } else if (subject.equals("template-not-found")) {
-            toRecipients = new String[] { "amit.kar@rsbglobal.com", "antim.kumari@rsbglobal.com"};
-            ccRecipients = new String[] { "shubham.nagar@kirtitec.com","shashi.rai@kirtitec.com","piyush.koley@kirtitec.com", "ashish.kumar@kirtitec.com" };
-        } else {
-            toRecipients = new String[] { "shubham.nagar@kirtitec.com" };
-            ccRecipients = new String[] { "shashi.rai@kirtitec.com","piyush.koley@kirtitec.com", "ashish.kumar@kirtitec.com"  };
+        if (ConfigurationManager.companyCode.equals("00201")) {
+            
+            // Change recipients based on the subject
+            if (subject.equals("Error") || subject.equals("vendor-not-found") || subject.equals("duplicate-invoice")) {
+                toRecipients = new String[] { "amit.kar@rsbglobal.com", "antim.kumari@rsbglobal.com", "subhasish.das@rsbglobal.com"};
+                ccRecipients = new String[] { "Gaurav.Sahu@kirtitec.com","aditya.chauhan@kirtitec.com","shubham.nagar@kirtitec.com", "shashi.rai@kirtitec.com","piyush.koley@kirtitec.com", "ashish.kumar@kirtitec.com" };
+            } else if (subject.equals("template-not-found")) {
+                toRecipients = new String[] { "amit.kar@rsbglobal.com", "antim.kumari@rsbglobal.com"};
+                ccRecipients = new String[] { "shubham.nagar@kirtitec.com","shashi.rai@kirtitec.com","piyush.koley@kirtitec.com", "ashish.kumar@kirtitec.com" };
+            } else {
+                toRecipients = new String[] { "shubham.nagar@kirtitec.com" };
+                ccRecipients = new String[] { "shashi.rai@kirtitec.com","piyush.koley@kirtitec.com", "ashish.kumar@kirtitec.com"  };
+            }
+        }else {
+            if (subject.equals("Error") || subject.equals("vendor-not-found") || subject.equals("duplicate-invoice")) {
+                toRecipients = new String[] { "asish.pusti@rsbglobal.com"};
+                ccRecipients = new String[] {"shashi.rai@kirtitec.com","piyush.koley@kirtitec.com", "ashish.kumar@kirtitec.com" };
+            } else if (subject.equals("template-not-found")) {
+                toRecipients = new String[] { "asish.pusti@rsbglobal.com"};
+                ccRecipients = new String[] { "shubham.nagar@kirtitec.com","ashish.kumar@kirtitec.com" };
+            } else {
+                toRecipients = new String[] { "shubham.nagar@kirtitec.com" };
+                ccRecipients = new String[] { "shashi.rai@kirtitec.com","piyush.koley@kirtitec.com", "ashish.kumar@kirtitec.com"  };
+            }
         }
+
 
         // SMTP server information
         String host = "smtp.office365.com";

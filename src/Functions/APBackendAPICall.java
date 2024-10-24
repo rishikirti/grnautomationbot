@@ -18,7 +18,7 @@ import Config.SendMail;
 public class APBackendAPICall {
 
     public static String getAuthTokenBackend(String username, String password) throws Exception {
-        URL url = new URL(ConfigurationManager.backendBaseURL + "/ap_automation_backend/auth/signin");
+        URL url = new URL(ConfigurationManager.getbackendBaseURL() + "/ap_automation_backend/auth/signin");
         HttpURLConnection connection = (HttpURLConnection) url.openConnection();
 
         // Setting up the request headers

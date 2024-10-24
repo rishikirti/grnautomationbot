@@ -9,6 +9,9 @@ import java.net.URL;
 
 import org.json.JSONObject;
 
+import BOT.OCRBot;
+import Functions.OtherFunctions;
+
 public class ConfigurationManager {
     private static Properties properties = new Properties();
     private static String propertyFileName = "_config.properties";
@@ -104,13 +107,30 @@ public class ConfigurationManager {
     public static String getVertexURL() {
         return properties.getProperty("vertexURL");
     }  
+    public static String getBackendUsername() {
+        return properties.getProperty("BackendUsername");
+    }  
+    public static String getBackendPassword() {
+        return properties.getProperty("BackendPassword");
+    }  
+    public static String getbackendBaseURL() {
+        return properties.getProperty("BackendBaseURL");
+    }  
+
+
 
     public static String getConfig(String apiUrl) {
+        
         StringBuilder response = new StringBuilder();
         try {
+            // String authToken = OCRBot.jsonObject.getString("backend_token");
+            // authToken = "Bearer " + authToken;
+          
+
             URL url = new URL(apiUrl);
             HttpURLConnection connection = (HttpURLConnection) url.openConnection();
             connection.setRequestMethod("GET");
+            // connection.setRequestProperty("Authorization", authToken);
 
             // Optional: set request headers if needed
             // connection.setRequestProperty("Authorization", "Bearer your_token");
@@ -123,6 +143,9 @@ public class ConfigurationManager {
                     response.append(inputLine);
                 }
                 in.close();
+            }else if (responseCode == 498 || responseCode == 401) {
+                OtherFunctions.updateBackendTokenAndRetry(OCRBot.JSON_FILE_PATH, OCRBot.jsonObject, OCRBot.JSON_FILE_PATH);
+                return getConfig(apiUrl);
             } else {
                 System.out.println("GET request failed. Response Code: " + responseCode);
             }

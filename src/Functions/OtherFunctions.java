@@ -245,8 +245,8 @@ public class OtherFunctions {
     }
 
     public static void updateBackendTokenAndRetry(String file_name, JSONObject jsonObject, String JSON_FILE_PATH) throws Exception {
-        String username = ConfigurationManager.backendUsername;
-        String password = ConfigurationManager.backendPassword;
+        String username = ConfigurationManager.getBackendUsername();
+        String password = ConfigurationManager.getBackendPassword();
         String bearerToken =  APBackendAPICall.getAuthTokenBackend(username, password);
         System.out.println("Token for Backend : " + bearerToken);
 
