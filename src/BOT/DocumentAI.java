@@ -191,7 +191,7 @@ public class DocumentAI {
     }
 
     public static String getToken() {
-        String url = ConfigurationManager.getOCRURL()+"/ap_automation_backend_vision/document/token";
+        String url = ConfigurationManager.OCRURL+"/ap_automation_backend_vision/document/token";
 
         try {
             // Create a URL object

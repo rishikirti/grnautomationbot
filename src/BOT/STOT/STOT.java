@@ -68,8 +68,8 @@ public class STOT {
             vendorInvoiceNumber = vertex_payload.getString("Fetch_Invoice_No_or_invoice_number_or_bill_No_Not_Reference_Number");
         }
 
-        String apiUrl_JDE = ConfigurationManager.getOrchURL();
-        System.out.println(ConfigurationManager.getOrchURL());
+        String apiUrl_JDE = ConfigurationManager.orchUrl;
+        System.out.println(ConfigurationManager.orchUrl);
         System.out.println(poNumber);
 
         for (int i = 1; i <= 2; i++) {
@@ -90,7 +90,7 @@ public class STOT {
                         "{\"name\":\"STOTValidated_Data\",\"isAsync\":false,\"inParams\":[{\"id\":1,\"value\":\"%s\"},{\"id\":2,\"value\":\"%s\"},{\"id\":3,\"value\":\"%s\"},{\"id\":4,\"value\":\"%s\"},{\"id\":5,\"value\":\"%s\"}],\"outputIds\":[6,7,8,9,10,11,12,13,14,15,16]}",
                         vendorInvoiceNumber, STOTType, "ST", poNumber, "OT");
                 String apiResponse = OtherFunctions.sendPostRequest(apiUrl, payload,
-                        ConfigurationManager.orchUsername(), ConfigurationManager.orchPassword());
+                        ConfigurationManager.orchUsername, ConfigurationManager.orchPassword);
                 System.out.println(apiResponse);
 
                 JSONObject jsonObject = new JSONObject(apiResponse);
@@ -207,9 +207,9 @@ public class STOT {
         gate_entry_payload.put("po_type", InvoiceLines.getJSONObject(0).optString("PO_Type", ""));
         gate_entry_payload.put("in_time", formattedTime);
 
-        gate_entry_payload.put("company_code", "00201");
-        gate_entry_payload.put("business_unit", "20100");
-        gate_entry_payload.put("unitName", "RSB UNIT - I");
+        gate_entry_payload.put("company_code", ConfigurationManager.companyCode);
+        gate_entry_payload.put("business_unit", ConfigurationManager.bussinesUnit);
+        gate_entry_payload.put("unitName", ConfigurationManager.unitName);
 
         gate_entry_payload.put("doc_company", "");
         gate_entry_payload.put("state", "");
@@ -222,7 +222,7 @@ public class STOT {
         gate_entry_payload.put("source", "OCR");
         gate_entry_payload.put("tds_code", "");
 
-        gate_entry_payload.put("storeId", "Main Store");
+        gate_entry_payload.put("storeId", ConfigurationManager.defaultStore);
 
         gate_entry_payload.put("billto_name", BillTo_Obj.optString("MailingName", ""));
         gate_entry_payload.put("billto_address1", BillTo_Obj.optString("AddressLine1", ""));
@@ -308,7 +308,7 @@ public class STOT {
         gate_entry_payload.put("details", gateDetails);
 
         System.out.println(gate_entry_payload);
-        String paramter_duplicate = ConfigurationManager.getBaseUrl() + "/ap_automation_backend/gate/getAll?vendor="
+        String paramter_duplicate = ConfigurationManager.backendBaseURL + "/ap_automation_backend/gate/getAll?vendor="
                 + SupplierObj.getInt("AddressBookCode") + "&invoice=" + gate_entry_payload.getString("invoice_number")
                 + "";
         JSONObject duplicate_invoice = APBackendAPICall.getDuplicateCheck(paramter_duplicate);
@@ -355,9 +355,9 @@ public class STOT {
         gate_entry_payload.put("po_type", InvoiceLines.getJSONObject(0).optString("PO_Type", ""));
         gate_entry_payload.put("in_time", formattedTime);
 
-        gate_entry_payload.put("company_code", "00201");
-        gate_entry_payload.put("business_unit", "20100");
-        gate_entry_payload.put("unitName", "RSB UNIT - I");
+        gate_entry_payload.put("company_code", ConfigurationManager.companyCode);
+        gate_entry_payload.put("business_unit", ConfigurationManager.bussinesUnit);
+        gate_entry_payload.put("unitName", ConfigurationManager.unitName);
         
         gate_entry_payload.put("doc_company", "");
         gate_entry_payload.put("state", "");
@@ -370,7 +370,7 @@ public class STOT {
         gate_entry_payload.put("source", "OCR");
         gate_entry_payload.put("tds_code", "");
 
-        gate_entry_payload.put("storeId", "Main Store");
+        gate_entry_payload.put("storeId", ConfigurationManager.defaultStore);
 
         gate_entry_payload.put("billto_name", BillTo_Obj.optString("MailingName", ""));
         gate_entry_payload.put("billto_address1", BillTo_Obj.optString("AddressLine1", ""));
@@ -458,7 +458,7 @@ public class STOT {
         // gate_entry_payload.put("details",gateDetails);
 
         System.out.println(gate_entry_payload);
-        String paramter_duplicate = ConfigurationManager.getBaseUrl() + "/ap_automation_backend/gate/getAll?vendor="
+        String paramter_duplicate = ConfigurationManager.backendBaseURL + "/ap_automation_backend/gate/getAll?vendor="
                 + SupplierObj.getInt("AddressBookCode") + "&invoice=" + gate_entry_payload.getString("invoice_number")
                 + "";
         JSONObject duplicate_invoice = APBackendAPICall.getDuplicateCheck(paramter_duplicate);
@@ -468,8 +468,7 @@ public class STOT {
             System.out.println("Duplicate Scan Found ");
             return "Duplicate Invoice";
         } else {
-            String Gate_Number = APBackendAPICall.getGateNumber("GATE01-Inward");
-            gate_entry_payload.put("gate_number", Gate_Number);
+           
             System.out.println(gate_entry_payload);
             APBackendAPICall.postGATEData(gate_entry_payload, file_name);
         }

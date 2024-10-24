@@ -19,17 +19,18 @@ import java.io.File;
 import org.apache.pdfbox.pdmodel.PDDocument;
 
 public class OCR_Sample {
-    public static String processVendorTemplate(JSONArray ocr_data_vision, String vendorCode, String template, String path, JSONObject Supplier_Object, JSONObject ShipToObj,String vertexResponse) {
+
+    public static String processVendorTemplate(JSONArray ocr_data_vision, String vendorCode, String template, String path, JSONObject Supplier_Object,  JSONObject BillToObj ,JSONObject ShipToObj,String vertexResponse) {
 
         try {
 
             String file_name = path;
             JSONArray jsonArray = ocr_data_vision;
             
-
-            String jdbcUrl = ConfigurationManager.getJDEURL();
-            String username = ConfigurationManager.getUsername();
-            String password = ConfigurationManager.getPassword();
+            
+            String jdbcUrl = ConfigurationManager.DBURL;
+            String username = ConfigurationManager.DBUsername;
+            String password = ConfigurationManager.DBPassword;
 
             try {
                 // Establish a connection to the database
@@ -149,7 +150,7 @@ public class OCR_Sample {
                                 } else if (label.equalsIgnoreCase("DELIVERY_CHALLAN_NUMBER")) {
                                     VendorInvoice_Info.put("DCNumber", REGEXFunctions.cleanString(description));
                                     VendorInvoice_Info.put("TransactionType", "Job_Work");
-                                    VendorInvoice_Info.put("StoreID", "Job Offloading");
+                                    VendorInvoice_Info.put("StoreID", ConfigurationManager.defaultDCStore);
                                 } else if (label.equalsIgnoreCase("WORK_ORDER_NUMBER")) {
                                     VendorInvoice_Info.put("WorkOrderNumber", REGEXFunctions.cleanString(description));
                                 } else {
@@ -228,7 +229,7 @@ public class OCR_Sample {
                                 } else if (label.equalsIgnoreCase("DELIVERY_CHALLAN_NUMBER")) {
                                     VendorInvoice_Info.put("DCNumber", REGEXFunctions.cleanString(description_2));
                                     VendorInvoice_Info.put("TransactionType", "Job_Work");
-                                    VendorInvoice_Info.put("StoreID", "Job Offloading");
+                                    VendorInvoice_Info.put("StoreID", ConfigurationManager.defaultDCStore);
                                 } else if (label.equalsIgnoreCase("WORK_ORDER_NUMBER")) {
                                     VendorInvoice_Info.put("WorkOrderNumber", REGEXFunctions.cleanString(description_2));
                                 } else {
@@ -270,7 +271,7 @@ public class OCR_Sample {
 
                         Supplier_Obj = Supplier_Object;
                         System.out.println(Supplier_Obj);
-                        BillTo_Obj = ShipToObj;
+                        BillTo_Obj = BillToObj;
                         
                         JSONArray po_types = new JSONArray();
                         po_types.put(0, "OB");
@@ -333,6 +334,13 @@ public class OCR_Sample {
                         JSONObject gate_entry_payload = new JSONObject();
                         // JSONArray gateDetails = new JSONArray();
                         // JSONObject gate_entry_line_payload = new JSONObject();
+                        try {
+                            System.out.println(VendorInvoice_Info.getString("Invoice_Number"));
+                            System.out.println(VendorInvoice_Info.getString("Invoice_Date"));
+                        } catch (Exception e) {
+                            VendorInvoice_Info.put("Invoice_Number", "");
+                            VendorInvoice_Info.put("Invoice_Date", "");
+                        }
                         gate_entry_payload.put("invoice_number",  REGEXFunctions.removeSpaces(VendorInvoice_Info.getString("Invoice_Number")));
                         gate_entry_payload.put("po_number", VendorInvoice_Info.optInt("PO_Number", 0));
                         gate_entry_payload.put("po_type", VendorInvoice_Info.optString("PO_Type", ""));
@@ -346,7 +354,7 @@ public class OCR_Sample {
                         // ASN - Code starts  --------------------------------------
 
                         // if (!tempInvoiceNumber.isEmpty()) {
-                        //     String paramter_duplicate = ConfigurationManager.getBaseUrl()+"/ap_automation_backend/gate/getAll?vendor=" + vendorCode + "&invoice=" + tempInvoiceNumber + "";
+                        //     String paramter_duplicate = ConfigurationManager.backendBaseURL+"/ap_automation_backend/gate/getAll?vendor=" + vendorCode + "&invoice=" + tempInvoiceNumber + "";
                         //     JSONObject duplicate_invoice = APBackendAPICall.getDuplicateCheck(paramter_duplicate);
                         //     if (!duplicate_invoice.isNull("data")) {
                         //         // String dataValue = duplicate_invoice.getString("data");
@@ -380,9 +388,9 @@ public class OCR_Sample {
                         gate_entry_payload.put("vendor_code", Supplier_Obj.getInt("AddressBookCode"));
                         gate_entry_payload.put("in_time", formattedTime);
 
-                        gate_entry_payload.put("company_code", "00201");
-                        gate_entry_payload.put("business_unit", "20100");
-                        gate_entry_payload.put("unitName", "RSB UNIT - I");
+                        gate_entry_payload.put("company_code", ConfigurationManager.companyCode);
+                        gate_entry_payload.put("business_unit", ConfigurationManager.bussinesUnit);
+                        gate_entry_payload.put("unitName", ConfigurationManager.unitName);
                         
                         gate_entry_payload.put("doc_company", "");
                         gate_entry_payload.put("state", "");
@@ -394,7 +402,7 @@ public class OCR_Sample {
                         gate_entry_payload.put("source", "OCR");
                         gate_entry_payload.put("tds_code", "");
                         gate_entry_payload.put("eway_Bill", VendorInvoice_Info.optString("EwayBill_Number", ""));
-                        gate_entry_payload.put("storeId", VendorInvoice_Info.optString("StoreID", "Main Store"));
+                        gate_entry_payload.put("storeId", VendorInvoice_Info.optString("StoreID", ConfigurationManager.defaultStore));
 
                         gate_entry_payload.put("billto_name", BillTo_Obj.optString("MailingName", ""));
                         gate_entry_payload.put("billto_address1", BillTo_Obj.optString("AddressLine1", ""));
@@ -454,7 +462,7 @@ public class OCR_Sample {
 
                         // System.out.println(gate_entry_payload);
                         // String invoice_num = gate_entry_payload.getString("invoice_number").replace("\"", "").replace("|", "");
-                        // String paramter_duplicate = ConfigurationManager.getBaseUrl()+"/ap_automation_backend/gate/getAll?vendor=" + vendorCode + "&invoice=" + invoice_num + "";
+                        // String paramter_duplicate = ConfigurationManager.backendBaseURL+"/ap_automation_backend/gate/getAll?vendor=" + vendorCode + "&invoice=" + invoice_num + "";
                         // JSONObject duplicate_invoice = APBackendAPICall.getDuplicateCheck(paramter_duplicate);
                         // System.out.println(duplicate_invoice);
                        
@@ -512,9 +520,8 @@ public class OCR_Sample {
                                     }
 
                                     //===== Vertex AI call =====
-
                                     String invoice_num = gate_entry_payload.getString("invoice_number").replace("\"", "").replace("|", "");
-                                    String paramter_duplicate = ConfigurationManager.getBaseUrl()+"/ap_automation_backend/gate/getAll?vendor=" + vendorCode + "&invoice=" + invoice_num + "";
+                                    String paramter_duplicate = ConfigurationManager.backendBaseURL+"/ap_automation_backend/gate/getAll?vendor=" + vendorCode + "&invoice=" + invoice_num + "";
                                     JSONObject duplicate_invoice = APBackendAPICall.getDuplicateCheck(paramter_duplicate);
                                     System.out.println(duplicate_invoice);
                                     
@@ -558,7 +565,7 @@ public class OCR_Sample {
                                     //===== DocumentAI call =====
 
                                     
-                                    String paramter_duplicate = ConfigurationManager.getBaseUrl()+"/ap_automation_backend/gate/getAll?vendor=" + vendorCode + "&invoice=" + invoice_num + "";
+                                    String paramter_duplicate = ConfigurationManager.backendBaseURL+"/ap_automation_backend/gate/getAll?vendor=" + vendorCode + "&invoice=" + invoice_num + "";
                                     JSONObject duplicate_invoice = APBackendAPICall.getDuplicateCheck(paramter_duplicate);
                                     System.out.println(duplicate_invoice);
                                     

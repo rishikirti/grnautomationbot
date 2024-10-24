@@ -18,12 +18,10 @@ public class REGEXFunctions {
         Pattern pattern = Pattern.compile(gstinPattern);
         Matcher matcher = pattern.matcher(ocrText);
         Set<String> uniqueGSTINs = new HashSet<>();
-
         while (matcher.find()) {
-            if (!matcher.group().contains(ConfigurationManager.getPlantGSTIN())){
+            if (!matcher.group().contains(ConfigurationManager.plantGSTIN)){
                 uniqueGSTINs.add(matcher.group());
             }
-
         }
 
         return new ArrayList<>(uniqueGSTINs);

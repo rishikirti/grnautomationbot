@@ -18,7 +18,7 @@ import Config.SendMail;
 public class APBackendAPICall {
 
     public static String getAuthTokenBackend(String username, String password) throws Exception {
-        URL url = new URL(ConfigurationManager.getBaseUrl() + "/ap_automation_backend/auth/signin");
+        URL url = new URL(ConfigurationManager.getbackendBaseURL() + "/ap_automation_backend/auth/signin");
         HttpURLConnection connection = (HttpURLConnection) url.openConnection();
 
         // Setting up the request headers
@@ -137,13 +137,13 @@ public class APBackendAPICall {
     public static String postGATEData(JSONObject input_payload, String filename) throws Exception {
         String Gate_Number = "";
         if (OCRBot.jsonObject.getString("gate_number").equals("")) {
-            Gate_Number = APBackendAPICall.getGateNumber("GATE01-Inward");
+            Gate_Number = APBackendAPICall.getGateNumber(ConfigurationManager.gateID);
         }else{
             Gate_Number = OCRBot.jsonObject.getString("gate_number");
         }
         input_payload.put("gate_number", Gate_Number);
         String boundary = Long.toHexString(System.currentTimeMillis()); // Just generate some unique random value.
-        String apiUrl = ConfigurationManager.getBaseUrl() + "/ap_automation_backend/gate/addgate";
+        String apiUrl = ConfigurationManager.backendBaseURL + "/ap_automation_backend/gate/addgate";
         URL url = new URL(apiUrl);
      
         
@@ -201,8 +201,8 @@ public class APBackendAPICall {
             return postGATEData(input_payload,filename);
         }else if (responseCode == 207) {
             System.out.println("Gate Number skipped : "+input_payload.get("gate_number"));
-            if (ConfigurationManager.getDeployment().equals("true")) {               
-                SendMail.send(input_payload.get("gate_number")+" Skipped!","Gate Number Skipped!",  Integer.parseInt(input_payload.getString("vendor_code")), input_payload.getString("vendorname"), false,filename);
+            if (ConfigurationManager.deployment.equals("true") && ConfigurationManager.env.equals("PY")) {               
+                SendMail.send(input_payload.get("gate_number")+" Skipped!","Gate Number Skipped In "+ConfigurationManager.env +" " + ConfigurationManager.companyCode,  Integer.parseInt(input_payload.getString("vendor_code")), input_payload.getString("vendorname"), false,filename);
             }
             OCRBot.jsonObject.put("gate_number", input_payload.get("gate_number"));
             try (FileWriter file = new FileWriter(OCRBot.JSON_FILE_PATH)) {
@@ -221,7 +221,7 @@ public class APBackendAPICall {
     public static String getGateNumber(String input) throws Exception {
         String payload = "gate/find?gateid=" + input;
         String type = "Backend";
-        String jsonResponse = JDEFunctions.sendJDEGetRequest(ConfigurationManager.getBaseUrl() + "/ap_automation_backend/" + payload, type);
+        String jsonResponse = JDEFunctions.sendJDEGetRequest(ConfigurationManager.backendBaseURL + "/ap_automation_backend/" + payload, type);
         JSONObject jsonObject_Gate = new JSONObject(jsonResponse);
         JSONArray dataArray = jsonObject_Gate.getJSONArray("data");
         JSONObject firstObject = dataArray.getJSONObject(0);
