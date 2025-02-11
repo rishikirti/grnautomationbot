@@ -284,9 +284,14 @@ public class JDEFunctions {
         HttpURLConnection connection = (HttpURLConnection) url.openConnection();
 
         if (type.equalsIgnoreCase("Backend")) {
-            String authToken = OCRBot.jsonObject.getString("backend_token");
-            authToken = "Bearer " + authToken;
-            connection.setRequestProperty("Authorization", authToken);
+            try {
+                String authToken = OCRBot.jsonObject.getString("backend_token");
+                authToken = "Bearer " + authToken;
+                connection.setRequestProperty("Authorization", authToken);
+            } catch (Exception e) {
+                OtherFunctions.updateBackendTokenAndRetry(OCRBot.JSON_FILE_PATH, OCRBot.jsonObject, OCRBot.JSON_FILE_PATH);
+                sendJDEGetRequest(apiUrl, type);
+            }
 
         } else {
             String username = ConfigurationManager.orchUsername;

@@ -36,7 +36,7 @@ public class OCRBot {
             System.out.println("Arguments passed to the program: "+args[0]);
             ConfigurationManager.setPropertyFileName(args);
         } else {
-            String [] arr = {"PY","00105","false"}; // ENV, Document Company, Deployment : set true while production, BackendBaseURL
+            String [] arr = {"PY","00201","false"}; // ENV, Document Company, Deployment : set true while production, BackendBaseURL
             System.out.println("No arguments were passed to the program.");
             ConfigurationManager.setPropertyFileName(arr);   
         }
@@ -107,17 +107,17 @@ public class OCRBot {
                         Supplier_Object = JDEFunctions.getVendorDetails(ocr_data_vision.toString(),ocr_data_vision.getJSONObject(0).optString("description"),full_source_file_path);
 
                         System.out.println(Supplier_Object.isEmpty());
-
-
-                        if (Supplier_Object.isEmpty()) {
+                        
+                        
+                        if (Supplier_Object.isEmpty()||Supplier_Object.optString("AddressBookCode").equals("0")) {
                             System.out.println("GSTIN Not found with vision, now fetching with vertex AI.");
                             vertexResponse = VertexAIDocument.VertexAIPostRequest(full_source_file_path).replace("\\\"null\\\"", "\\\"\\\"").replace("null", "\\\"\\\"");
                             Supplier_Object = JDEFunctions.getVendorDetails(vertexResponse, vertexResponse,full_source_file_path);
                             System.out.println(Supplier_Object);
                         }
-
-                        String center = Supplier_Object.optString("CenterValue");
+                        
                         String vendorCode = Supplier_Object.optString("AddressBookCode");
+                        String center = Supplier_Object.optString("CenterValue");
                         String template = Supplier_Object.optString("TemplateID");
 
                         Path sourceFilePath = file.toPath();
