@@ -20,6 +20,7 @@ import BOT.OCRBot;
 import Config.ConfigurationManager;
 import Functions.OtherFunctions;
 
+
 public class VertexAIDocument {
 
     public static JSONObject readJsonFile(String filePath) throws IOException {
@@ -214,10 +215,11 @@ public class VertexAIDocument {
                     }
                     
                     System.out.println(vertex_payload.get("total_weight_or_quantity_of_invoice"));
+                    String total_weight_or_quantity_of_invoice = OtherFunctions.removeMultiPoint((String) vertex_payload.get("total_weight_or_quantity_of_invoice"));
                     
-                    String we = ((String) vertex_payload.get("total_weight_or_quantity_of_invoice")).isEmpty() || vertex_payload.get("total_weight_or_quantity_of_invoice") == null 
+                    String we = (total_weight_or_quantity_of_invoice).isEmpty() || total_weight_or_quantity_of_invoice == null 
                     ? "0" 
-                    : ((String) vertex_payload.get("total_weight_or_quantity_of_invoice")).replaceAll("[^\\d.]", "");
+                    : (total_weight_or_quantity_of_invoice).replaceAll("[^\\d.]", "");
                 
                     Double totol_we = Double.parseDouble(we.replaceAll("[^0-9]+$", ""));
                     

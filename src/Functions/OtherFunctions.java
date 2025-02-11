@@ -94,7 +94,7 @@ public class OtherFunctions {
     public static List<DateTimeFormatter> inputFormatters = new ArrayList<>();
     public static String  dateFormat = "";
     public static String getFormattedInvoiceDate(String date_input,String vendorCode) throws Exception {
-        
+        date_input = date_input.replaceAll("^[^a-zA-Z0-9]+|[^a-zA-Z0-9]+$", "");
         if (inputFormatters.size() == 0) {
             String jsonResponse = JDEFunctions.sendJDEGetRequest(ConfigurationManager.backendBaseURL+"/ap_automation_backend/ocrtraining/get?supplier="+vendorCode+"&template=Template_1", "Backend");
             JSONArray res = new JSONArray(jsonResponse);
@@ -242,6 +242,20 @@ public class OtherFunctions {
             JSONTokener tokener = new JSONTokener(reader);
             return new JSONObject(tokener);
         }
+    }
+
+    public static String removeMultiPoint(String str) {
+        String substr = "";
+        String restStr = "";
+        for (int i = str.length()-1; i >=0; i--) {
+            if (str.charAt(i)=='.') {
+                substr = str.substring(i);
+                restStr = str.substring(0, i).replace(".", "");
+                break;
+                
+            }
+        }
+        return restStr + substr;
     }
 
     public static void updateBackendTokenAndRetry(String file_name, JSONObject jsonObject, String JSON_FILE_PATH) throws Exception {
