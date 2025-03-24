@@ -174,7 +174,7 @@ public class OCRBot {
                                     System.out.println("Created Error Folder For Today's date");
                                     skippedFolder.mkdirs();
                                 }
-                                if (ConfigurationManager.deployment.equals("true") && ConfigurationManager.env.equals("PD") || ConfigurationManager.env.equals("PY")) {
+                                if (ConfigurationManager.deployment.equals("true") && ConfigurationManager.env.equals("PD")) {
                                     SendMail.send("Error", "Invoice moved to Error",Supplier_Object.getInt("AddressBookCode"),Supplier_Object.getString("MailingName"), true, full_source_file_path);
                                 }
                             }
@@ -190,7 +190,7 @@ public class OCRBot {
                                     System.out.println("Created Error Folder For Today's date");
                                     errorFolder.mkdirs();
                                 }
-                                if (ConfigurationManager.deployment.equals("true") && ConfigurationManager.env.equals("PD") || ConfigurationManager.env.equals("PY")) {
+                                if (ConfigurationManager.deployment.equals("true") && ConfigurationManager.env.equals("PD")) {
                                     SendMail.send(parts[0], parts[1], Supplier_Object.optInt("AddressBookCode"),Supplier_Object.optString("MailingName"), true, full_source_file_path);
                                 }
 
@@ -202,7 +202,7 @@ public class OCRBot {
                                     System.out.println("Created Duplicate Folder For Today's date");
                                     duplicateFolder.mkdirs();
                                 }
-                                if (ConfigurationManager.deployment.equals("true") && ConfigurationManager.env.equals("PD") || ConfigurationManager.env.equals("PY")) {
+                                if (ConfigurationManager.deployment.equals("true") && ConfigurationManager.env.equals("PD")) {
                                     SendMail.send("duplicate-invoice", "Duplicate Invoice Number found!", Supplier_Object.getInt("AddressBookCode"),Supplier_Object.getString("MailingName"), true, full_source_file_path);
                                 }
                             } else {
@@ -234,7 +234,7 @@ public class OCRBot {
                         } else {
                             gate_number = fileName;
                             Path targetFilePathForError = new File(targetErrorFolderPath, gate_number).toPath();
-                            if (ConfigurationManager.deployment.equals("true") && ConfigurationManager.env.equals("PD") || ConfigurationManager.env.equals("PY")) {   
+                            if (ConfigurationManager.deployment.equals("true") && ConfigurationManager.env.equals("PD")) {   
                                 SendMail.send("vendor-not-found", "Due to GSTIN ,PAN and CIN not present or clear in Invoice", 0, "", true,full_source_file_path);
                             }
                             Files.move(sourceFilePath, targetFilePathForError, StandardCopyOption.REPLACE_EXISTING);
@@ -282,7 +282,7 @@ public class OCRBot {
                 Path targetPath = new File(targetMoveFolder, sourcePath.getFileName().toString()).toPath();
                 String error_file = jsonObject.getString("error_file");
                 if (error_file.equals(full_source_file_path)) {
-                    if (ConfigurationManager.deployment.equals("true") && ConfigurationManager.env.equals("PY")) {               
+                    if (ConfigurationManager.deployment.equals("true") && ConfigurationManager.env.equals("PD")) {               
                         SendMail.send("Error Repeated", e.toString()+" : File moved to token check! \n Company code : "+ConfigurationManager.companyCode+"\n ENV : "+ConfigurationManager.env, 0, null, renamed,full_source_file_path);
                     }
                     Files.move(sourcePath, targetPath, StandardCopyOption.REPLACE_EXISTING);

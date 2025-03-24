@@ -94,7 +94,8 @@ public class REGEXFunctions {
         String[] patterns = {
             "\\[Shipped From/Place of Supply\\][\\s\\S]*?Code\\s*:?\\s*(\\d+)",
             "Code:?\\s*(\\d+)\\s*\\[Shipped From/Place of Supply\\]",
-             "Code\\s*:?\\s*(\\d+)\\s*\\.\\s*\\[Shipped From/Place of Supply\\]"
+             "Code\\s*:?\\s*(\\d+)\\s*\\.\\s*\\[Shipped From/Place of Supply\\]",
+             "Code\\s*:?\\s*(\\d{5})"
             // "Code:?\\s*(\\d+)" 
         };
         Set<String> uniqueRSBBUs = new HashSet<>();
