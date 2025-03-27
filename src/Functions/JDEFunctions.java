@@ -63,23 +63,23 @@ public class JDEFunctions {
                 }
             }
 
-            if (rsbBuList.size() > 1) {
-                String vertexResponse = "";
-                if (OCRBot.vertexResponse.equals("")) {
-                    vertexResponse = VertexAIDocument.VertexAIPostRequest(full_pdf_path).replace("\\\"null\\\"", "\\\"\\\"")
-                            .replace("null", "\\\"\\\"");
-                    OCRBot.vertexResponse = vertexResponse;
-                } else {
-                    vertexResponse = OCRBot.vertexResponse;
-                }
+            // if (rsbBuList.size() > 1) {
+            //     String vertexResponse = "";
+            //     if (OCRBot.vertexResponse.equals("")) {
+            //         vertexResponse = VertexAIDocument.VertexAIPostRequest(full_pdf_path).replace("\\\"null\\\"", "\\\"\\\"")
+            //                 .replace("null", "\\\"\\\"");
+            //         OCRBot.vertexResponse = vertexResponse;
+            //     } else {
+            //         vertexResponse = OCRBot.vertexResponse;
+            //     }
         
-                JSONObject json = new JSONObject(vertexResponse.replace("```json", "").replace("```", ""));
-                String appayload = json.getJSONArray("candidates").getJSONObject(0).getJSONObject("content")
-                        .getJSONArray("parts").getJSONObject(0).getString("text");
-                JSONObject vertex_payload = new JSONObject(appayload);
-                String BUCode = vertex_payload.getString("shipped_from_place_of_supply_code");
-                RSBBU = BUCode;
-            }
+            //     JSONObject json = new JSONObject(vertexResponse.replace("```json", "").replace("```", ""));
+            //     String appayload = json.getJSONArray("candidates").getJSONObject(0).getJSONObject("content")
+            //             .getJSONArray("parts").getJSONObject(0).getString("text");
+            //     JSONObject vertex_payload = new JSONObject(appayload);
+            //     String BUCode = vertex_payload.getString("shipped_from_place_of_supply_code");
+            //     RSBBU = BUCode;
+            // }
            
             if (RSBPO != null && RSBPO.contains(" ") && !RSBBU.equals("")) {
                 String[] parts = RSBPO.split(" ");
