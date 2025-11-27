@@ -135,6 +135,10 @@ public class APBackendAPICall {
     }
 
     public static String postGATEData(JSONObject input_payload, String filename) throws Exception {
+        try (FileWriter file = new FileWriter("input_payload.json")) {
+            file.write(input_payload.toString(4)); // Pretty print with indentation
+            System.out.println("input_payload saved to input_payload.json");
+        }
         String Gate_Number = "";
         if (OCRBot.jsonObject.getString("gate_number").equals("")) {
             Gate_Number = APBackendAPICall.getGateNumber(ConfigurationManager.gateID);
@@ -201,7 +205,7 @@ public class APBackendAPICall {
             return postGATEData(input_payload,filename);
         }else if (responseCode == 207) {
             System.out.println("Gate Number skipped : "+input_payload.get("gate_number"));
-            if (ConfigurationManager.deployment.equals("true") && ConfigurationManager.env.equals("PY")) {               
+            if (ConfigurationManager.deployment.equals("true") && ConfigurationManager.env.equals("PD")) {               
                 SendMail.send(input_payload.get("gate_number")+" Skipped!","Gate Number Skipped In "+ConfigurationManager.env +" " + ConfigurationManager.companyCode,  Integer.parseInt(input_payload.getString("vendor_code")), input_payload.getString("vendorname"), false,filename);
             }
             OCRBot.jsonObject.put("gate_number", input_payload.get("gate_number"));

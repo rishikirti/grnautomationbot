@@ -1,0 +1,12 @@
+{
+    "error_message": "No Suitable Template Found in Master",
+    "vendor_code": 231,
+    "in_time": "11:47:31 AM",
+    "unitName": "RSB UNIT - I",
+    "company_code": "00201",
+    "source": "OCR",
+    "storeId": "Main Store",
+    "vendorname": "RSB Transmissions (I) Ltd.(Cuttack)",
+    "business_unit": "20100",
+    "status": {"code": 100}
+}
