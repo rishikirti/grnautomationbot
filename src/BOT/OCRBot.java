@@ -103,18 +103,23 @@ public class OCRBot {
 
                         JSONObject Supplier_Object = new JSONObject();
 
-                        JSONArray ocr_data_vision = OCRFunctions.getOCRData(sourceFolderPath + "\\" + fileName);
-                        Supplier_Object = JDEFunctions.getVendorDetails(ocr_data_vision.toString(),ocr_data_vision.getJSONObject(0).optString("description"),full_source_file_path);
-
+                        // JSONArray ocr_data_vision = OCRFunctions.getOCRData(sourceFolderPath + "\\" + fileName);
+                        JSONArray ocr_data_vision = new JSONArray();
+                        // Supplier_Object = JDEFunctions.getVendorDetails(ocr_data_vision.toString(),ocr_data_vision.getJSONObject(0).optString("description"),full_source_file_path);
+                        
+                        System.out.println("GSTIN Not found with vision, now fetching with vertex AI.");
+                        vertexResponse = VertexAIDocument.VertexAIPostRequest(full_source_file_path).replace("\\\"null\\\"", "\\\"\\\"").replace("null", "\\\"\\\"");
+                        Supplier_Object = JDEFunctions.getVendorDetails(vertexResponse, vertexResponse,full_source_file_path);
+                        System.out.println(Supplier_Object);
                         System.out.println(Supplier_Object.isEmpty());
                         
                         
-                        if (Supplier_Object.isEmpty()||Supplier_Object.optString("AddressBookCode").equals("0")) {
-                            System.out.println("GSTIN Not found with vision, now fetching with vertex AI.");
-                            vertexResponse = VertexAIDocument.VertexAIPostRequest(full_source_file_path).replace("\\\"null\\\"", "\\\"\\\"").replace("null", "\\\"\\\"");
-                            Supplier_Object = JDEFunctions.getVendorDetails(vertexResponse, vertexResponse,full_source_file_path);
-                            System.out.println(Supplier_Object);
-                        }
+                        // if (Supplier_Object.isEmpty()||Supplier_Object.optString("AddressBookCode").equals("0")) {
+                        //     System.out.println("GSTIN Not found with vision, now fetching with vertex AI.");
+                        //     vertexResponse = VertexAIDocument.VertexAIPostRequest(full_source_file_path).replace("\\\"null\\\"", "\\\"\\\"").replace("null", "\\\"\\\"");
+                        //     Supplier_Object = JDEFunctions.getVendorDetails(vertexResponse, vertexResponse,full_source_file_path);
+                        //     System.out.println(Supplier_Object);
+                        // }
                         
                         String vendorCode = Supplier_Object.optString("AddressBookCode");
                         String center = Supplier_Object.optString("CenterValue");
@@ -132,30 +137,30 @@ public class OCRBot {
                                             Supplier_Object.getJSONObject("ShipToObj"), Supplier_Object,
                                             full_source_file_path,
                                             ocr_data_vision.getJSONObject(0).optString("description"));
-                                } else if (center == null || center.trim().isEmpty() || vendorCode == null
-                                        || vendorCode.trim().isEmpty() || template == null || template.trim().isEmpty()) {
-                                    System.out.println("Template Not Found ");
-                                    JSONObject gate_entry_payload = new JSONObject();
-                                    System.out.println(Supplier_Object);
-                                    if (Supplier_Object.has("AddressBookCode")) {
-                                        gate_entry_payload.put("vendor_code", Supplier_Object.getInt("AddressBookCode"));
-                                    }
-                                    gate_entry_payload.put("vendorname", Supplier_Object.optString("MailingName", ""));
-                                    gate_entry_payload.put("in_time", formattedTime);
-                                    gate_entry_payload.put("source", "OCR");
-                                    gate_entry_payload.put("company_code", ConfigurationManager.companyCode);
-                                    gate_entry_payload.put("business_unit", ConfigurationManager.bussinesUnit);
-                                    gate_entry_payload.put("unitName", ConfigurationManager.unitName);
-                                    gate_entry_payload.put("storeId", ConfigurationManager.defaultStore);
-                                    gate_entry_payload.put("error_message", "No Suitable Template Found in Master");
-                                    JSONObject gate_status = new JSONObject();
-                                    gate_status.put("code", 100);
-                                    gate_entry_payload.put("status", gate_status);
-                                    if (ConfigurationManager.deployment.equals("true")) {
-                                        SendMail.send("template-not-found", "Template Not Found",Supplier_Object.getInt("AddressBookCode"),Supplier_Object.getString("MailingName"), true, full_source_file_path);
-                                    }
+                                // } else if (center == null || center.trim().isEmpty() || vendorCode == null
+                                //         || vendorCode.trim().isEmpty() || template == null || template.trim().isEmpty()) {
+                                //     System.out.println("Template Not Found ");
+                                //     JSONObject gate_entry_payload = new JSONObject();
+                                //     System.out.println(Supplier_Object);
+                                //     if (Supplier_Object.has("AddressBookCode")) {
+                                //         gate_entry_payload.put("vendor_code", Supplier_Object.getInt("AddressBookCode"));
+                                //     }
+                                //     gate_entry_payload.put("vendorname", Supplier_Object.optString("MailingName", ""));
+                                //     gate_entry_payload.put("in_time", formattedTime);
+                                //     gate_entry_payload.put("source", "OCR");
+                                //     gate_entry_payload.put("company_code", ConfigurationManager.companyCode);
+                                //     gate_entry_payload.put("business_unit", ConfigurationManager.bussinesUnit);
+                                //     gate_entry_payload.put("unitName", ConfigurationManager.unitName);
+                                //     gate_entry_payload.put("storeId", ConfigurationManager.defaultStore);
+                                //     gate_entry_payload.put("error_message", "No Suitable Template Found in Master");
+                                //     JSONObject gate_status = new JSONObject();
+                                //     gate_status.put("code", 100);
+                                //     gate_entry_payload.put("status", gate_status);
+                                //     if (ConfigurationManager.deployment.equals("true")) {
+                                //         SendMail.send("template-not-found", "Template Not Found",Supplier_Object.getInt("AddressBookCode"),Supplier_Object.getString("MailingName"), true, full_source_file_path);
+                                //     }
                                     
-                                    gate_number = APBackendAPICall.postGATEData(gate_entry_payload, full_source_file_path);
+                                //     gate_number = APBackendAPICall.postGATEData(gate_entry_payload, full_source_file_path);
                                 } else {
                                     System.out.println("Bill Found ");
                                     gate_number = OCR_Sample.processVendorTemplate(ocr_data_vision, vendorCode, template, full_source_file_path, Supplier_Object,Supplier_Object.getJSONObject("BillToObj"),Supplier_Object.getJSONObject("ShipToObj"),vertexResponse);

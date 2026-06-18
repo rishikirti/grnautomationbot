@@ -34,212 +34,212 @@ public class OCR_Sample {
 
             try {
                 // Establish a connection to the database
-                Connection connection = DriverManager.getConnection(jdbcUrl, username, password);
+                // Connection connection = DriverManager.getConnection(jdbcUrl, username, password);
 
-                // Call the function to fetch data from the table
-                JSONArray data = OtherFunctions.fetchDataFromTable(connection, vendorCode, template);
-                // JSONObject temp_date = new JSONObject();
+                // // Call the function to fetch data from the table
+                // JSONArray data = OtherFunctions.fetchDataFromTable(connection, vendorCode, template);
+                // // JSONObject temp_date = new JSONObject();
 
-                List<Double> adjusting_values = OCRFunctions.adjustCoordinates(data, jsonArray);
-                if (adjusting_values != null) {
+                // List<Double> adjusting_values = OCRFunctions.adjustCoordinates(data, jsonArray);
+                // if (adjusting_values != null) {
 
-                    System.out.println("Adjusting coordinates values =========" + adjusting_values);
+                    // System.out.println("Adjusting coordinates values =========" + adjusting_values);
 
-                    // System.out.println(jsonArray.getJSONObject(0).optString("description"));
-                    // String[] matchedStrings = findAllGSTINPatternMatches(jsonArray.getJSONObject(0).optString("description"), "\\b\\d{2}[A-Z][A-Z0-9]{12}\\b");
-                    String[] matchedStrings = REGEXFunctions.findAllGSTINPatternMatches(jsonArray.getJSONObject(0).optString("description"), "[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]");
+                    // // System.out.println(jsonArray.getJSONObject(0).optString("description"));
+                    // // String[] matchedStrings = findAllGSTINPatternMatches(jsonArray.getJSONObject(0).optString("description"), "\\b\\d{2}[A-Z][A-Z0-9]{12}\\b");
+                    String[] matchedStrings = REGEXFunctions.findAllGSTINPatternMatches(vertexResponse, "[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]");
 
                     JSONObject final_json_payload = new JSONObject();
-                    JSONArray invoice_lines = new JSONArray();
-                    JSONObject invoice_line_obj_1 = new JSONObject();
+                    // JSONArray invoice_lines = new JSONArray();
+                    // JSONObject invoice_line_obj_1 = new JSONObject();
                     JSONObject Supplier_Obj = new JSONObject();
                     JSONObject BillTo_Obj = new JSONObject();
                     JSONObject ShipTo_Obj = new JSONObject();
                     JSONObject Invoice_Data = new JSONObject();
                     JSONObject VendorInvoice_Info = new JSONObject();
-                    JSONObject InvoiceTotal = new JSONObject();
+                    // JSONObject InvoiceTotal = new JSONObject();
                     JSONArray PO_Lines_Items = new JSONArray();
                     JSONObject po_line_obj = new JSONObject();
 
-                    for (int k = 0; k < data.length(); k++) {
+                    // for (int k = 0; k < data.length(); k++) {
                         
 
-                        int cropper_x1 = data.getJSONObject(k).getInt("startx") + adjusting_values.get(0).intValue();
-                        int cropper_y1 = data.getJSONObject(k).getInt("starty") + adjusting_values.get(1).intValue();
+                    //     int cropper_x1 = data.getJSONObject(k).getInt("startx") + adjusting_values.get(0).intValue();
+                    //     int cropper_y1 = data.getJSONObject(k).getInt("starty") + adjusting_values.get(1).intValue();
 
-                        int cropper_x3 = data.getJSONObject(k).getInt("endx") + adjusting_values.get(2).intValue();
-                        int cropper_y3 = data.getJSONObject(k).getInt("endy") + adjusting_values.get(3).intValue();
+                    //     int cropper_x3 = data.getJSONObject(k).getInt("endx") + adjusting_values.get(2).intValue();
+                    //     int cropper_y3 = data.getJSONObject(k).getInt("endy") + adjusting_values.get(3).intValue();
 
-                        int x1 = cropper_x1;
-                        int y1 = cropper_y1;
-                        int x3 = cropper_x3;
-                        int y3 = cropper_y3;
+                    //     int x1 = cropper_x1;
+                    //     int y1 = cropper_y1;
+                    //     int x3 = cropper_x3;
+                    //     int y3 = cropper_y3;
 
-                        int tolerance = 0;
-                        if (cropper_x1 > 0) {
-                            String description = OCRFunctions.findDescription(jsonArray, x1, y1, x3, y3, tolerance);
-                            if (description != null && description.length() > 0) {
-                                String label = data.getJSONObject(k).getString("label");
+                    //     int tolerance = 0;
+                    //     if (cropper_x1 > 0) {
+                    //         String description = OCRFunctions.findDescription(jsonArray, x1, y1, x3, y3, tolerance);
+                    //         if (description != null && description.length() > 0) {
+                    //             String label = data.getJSONObject(k).getString("label");
                                
-                                if (label.equalsIgnoreCase("PRODUCT_1")) {
-                                    invoice_line_obj_1.put("Item_Code", REGEXFunctions.cleanString(description));
-                                } else if (label.equalsIgnoreCase("HSN_CODE_1")) {
-                                    invoice_line_obj_1.put("HSN_SAC_Code", REGEXFunctions.cleanString(description));
-                                } else if (label.equalsIgnoreCase("QUANTITY_1")) {
-                                    invoice_line_obj_1.put("Item_Qty", (description.replaceAll("[^\\d.]", "")));
-                                    InvoiceTotal.put("TotalWeight", description);
-                                } else if (label.equalsIgnoreCase("UOM_1")) {
-                                    invoice_line_obj_1.put("UOM", REGEXFunctions.cleanString(description));
-                                } else if (label.equalsIgnoreCase("UNIT_RATE_1")) {
-                                    invoice_line_obj_1.put("Unit_Rate", (description.replaceAll("[^\\d.]", "")));
-                                } else if (label.equalsIgnoreCase("WEIGHT_1")) {
-                                    invoice_line_obj_1.put("Item_Weight", (description.replaceAll("[^\\d.]", "")));
-                                } else if (label.equalsIgnoreCase("AMOUNT_1")) {
-                                    invoice_line_obj_1.put("Extended_Price", (description.replaceAll("[^\\d.]", "")));
-                                } else if (label.equalsIgnoreCase("po_number")) {
-                                    String[] po_number_string = REGEXFunctions.splitString(description);
+                    //             if (label.equalsIgnoreCase("PRODUCT_1")) {
+                    //                 invoice_line_obj_1.put("Item_Code", REGEXFunctions.cleanString(description));
+                    //             } else if (label.equalsIgnoreCase("HSN_CODE_1")) {
+                    //                 invoice_line_obj_1.put("HSN_SAC_Code", REGEXFunctions.cleanString(description));
+                    //             } else if (label.equalsIgnoreCase("QUANTITY_1")) {
+                    //                 invoice_line_obj_1.put("Item_Qty", (description.replaceAll("[^\\d.]", "")));
+                    //                 InvoiceTotal.put("TotalWeight", description);
+                    //             } else if (label.equalsIgnoreCase("UOM_1")) {
+                    //                 invoice_line_obj_1.put("UOM", REGEXFunctions.cleanString(description));
+                    //             } else if (label.equalsIgnoreCase("UNIT_RATE_1")) {
+                    //                 invoice_line_obj_1.put("Unit_Rate", (description.replaceAll("[^\\d.]", "")));
+                    //             } else if (label.equalsIgnoreCase("WEIGHT_1")) {
+                    //                 invoice_line_obj_1.put("Item_Weight", (description.replaceAll("[^\\d.]", "")));
+                    //             } else if (label.equalsIgnoreCase("AMOUNT_1")) {
+                    //                 invoice_line_obj_1.put("Extended_Price", (description.replaceAll("[^\\d.]", "")));
+                    //             } else if (label.equalsIgnoreCase("po_number")) {
+                    //                 String[] po_number_string = REGEXFunctions.splitString(description);
 
-                                    if (po_number_string.length > 1) {
-                                        String field1 = po_number_string[0].trim();
-                                        String field2 = po_number_string[1].trim();
-                                        if (REGEXFunctions.isValidNumber(field1)) {
-                                            VendorInvoice_Info.put("PO_Number", field1);
-                                            VendorInvoice_Info.put("PO_Type", field2);
-                                        } else if (REGEXFunctions.isValidNumber(field2)) {
-                                            VendorInvoice_Info.put("PO_Number", field2);
-                                            VendorInvoice_Info.put("PO_Type", field1);
+                    //                 if (po_number_string.length > 1) {
+                    //                     String field1 = po_number_string[0].trim();
+                    //                     String field2 = po_number_string[1].trim();
+                    //                     if (REGEXFunctions.isValidNumber(field1)) {
+                    //                         VendorInvoice_Info.put("PO_Number", field1);
+                    //                         VendorInvoice_Info.put("PO_Type", field2);
+                    //                     } else if (REGEXFunctions.isValidNumber(field2)) {
+                    //                         VendorInvoice_Info.put("PO_Number", field2);
+                    //                         VendorInvoice_Info.put("PO_Type", field1);
 
-                                        }
-                                    } else {
-                                        System.out.println(po_number_string.length);
-                                        if (po_number_string.length>0) {
-                                            String field1 = po_number_string[0].trim();
-                                            VendorInvoice_Info.put("PO_Number", field1);
-                                        }
-                                    }
-                                } else if (label.equalsIgnoreCase("IRN_NO")) {
-                                    VendorInvoice_Info.put("IRN_Number", description);
-                                } else if (label.equalsIgnoreCase("eway_Bill")) {
-                                    VendorInvoice_Info.put("EwayBill_Number", REGEXFunctions.cleanString(description));
-                                } else if (label.equalsIgnoreCase("invoice_type")) {
-                                    VendorInvoice_Info.put("Type", REGEXFunctions.extractInvoiceType(REGEXFunctions.cleanString(description)));
-                                } else if (label.equalsIgnoreCase("invoice_number")) {
-                                    VendorInvoice_Info.put("Invoice_Number", (description));
-                                } else if (label.equalsIgnoreCase("invoice_date")) {
-                                    VendorInvoice_Info.put("Invoice_Date", OtherFunctions.getFormattedInvoiceDate(description,vendorCode));
-                                } else if (label.equalsIgnoreCase("PO_DATE")) {
-                                    VendorInvoice_Info.put("PO_Date", OtherFunctions.getDateFormatted(description));
-                                } else if (label.equalsIgnoreCase("vehicle_nbr")) {
-                                    VendorInvoice_Info.put("VehicleNumber", REGEXFunctions.cleanString(description));
-                                } else if (label.equalsIgnoreCase("taxable_value")) {
-                                    InvoiceTotal.put("TaxableValue", description);
-                                } else if (label.equalsIgnoreCase("amount")) {
-                                    InvoiceTotal.put("TotalInvoiceValue", description);
-                                } else if (label.equalsIgnoreCase("cgst_amount")) {
-                                    InvoiceTotal.put("CGSTAmount", description);
-                                } else if (label.equalsIgnoreCase("sgst_amount")) {
-                                    InvoiceTotal.put("SGSTAmount", description);
-                                } else if (label.equalsIgnoreCase("igst_amount")) {
-                                    InvoiceTotal.put("IGSTAmount", description);
-                                } else if (label.equalsIgnoreCase("cgst_percentage")) {
-                                    InvoiceTotal.put("CGSTRate", (description));
-                                } else if (label.equalsIgnoreCase("sgst_percentage")) {
-                                    InvoiceTotal.put("SGSTRate", (description));
-                                } else if (label.equalsIgnoreCase("igst_percentage")) {
-                                    InvoiceTotal.put("IGSTRate", (description));
-                                } else if (label.equalsIgnoreCase("DELIVERY_CHALLAN_NUMBER")) {
-                                    VendorInvoice_Info.put("DCNumber", REGEXFunctions.cleanString(description));
-                                    VendorInvoice_Info.put("TransactionType", "Job_Work");
-                                    VendorInvoice_Info.put("StoreID", ConfigurationManager.defaultDCStore);
-                                } else if (label.equalsIgnoreCase("WORK_ORDER_NUMBER")) {
-                                    VendorInvoice_Info.put("WorkOrderNumber", REGEXFunctions.cleanString(description));
-                                } else {
-                                    // VendorInvoice_Info.put("StoreID" , "Material Bill");
-                                }
-                            } else {
-                                x1 = cropper_x1;
-                                y1 = cropper_y1;
-                                x3 = cropper_x3;
-                                y3 = cropper_y3;
-                                String description_2 = OCRFunctions.findDescription(jsonArray, x1, y1, x3, y3, tolerance);
-                                String label = data.getJSONObject(k).getString("label");
-                                if (label.equalsIgnoreCase("PRODUCT_1")) {
-                                    invoice_line_obj_1.put("Item_Code", REGEXFunctions.cleanString(description_2));
-                                } else if (label.equalsIgnoreCase("HSN_CODE_1")) {
-                                    invoice_line_obj_1.put("HSN_SAC_Code", REGEXFunctions.cleanString(description_2));
-                                } else if (label.equalsIgnoreCase("QUANTITY_1")) {
-                                    invoice_line_obj_1.put("Item_Qty", (description_2));
-                                    InvoiceTotal.put("TotalWeight", description_2.replaceAll("[^\\d.]", ""));
-                                } else if (label.equalsIgnoreCase("UOM_1")) {
-                                    invoice_line_obj_1.put("UOM", REGEXFunctions.cleanString(description_2));
-                                } else if (label.equalsIgnoreCase("UNIT_RATE_1")) {
-                                    invoice_line_obj_1.put("Unit_Rate", (description_2.replaceAll("[^\\d.]", "")));
-                                } else if (label.equalsIgnoreCase("WEIGHT_1")) {
-                                    invoice_line_obj_1.put("Item_Weight", (description_2.replaceAll("[^\\d.]", "")));
-                                } else if (label.equalsIgnoreCase("AMOUNT_1")) {
-                                    invoice_line_obj_1.put("Extended_Price", (description_2.replaceAll("[^\\d.]", "")));
-                                } else if (label.equalsIgnoreCase("po_number")) {
-                                    String[] po_number_string = REGEXFunctions.splitString(description_2);
-                                    if (po_number_string.length > 1) {
-                                        String field1 = po_number_string[0].trim();
-                                        String field2 = po_number_string[1].trim();
-                                        if (REGEXFunctions.isValidNumber(field1)) {
-                                            VendorInvoice_Info.put("PO_Number", field1);
-                                            VendorInvoice_Info.put("PO_Type", field2);
-                                        } else if (REGEXFunctions.isValidNumber(field2)) {
-                                            VendorInvoice_Info.put("PO_Number", field2);
-                                            VendorInvoice_Info.put("PO_Type", field1);
+                    //                     }
+                    //                 } else {
+                    //                     System.out.println(po_number_string.length);
+                    //                     if (po_number_string.length>0) {
+                    //                         String field1 = po_number_string[0].trim();
+                    //                         VendorInvoice_Info.put("PO_Number", field1);
+                    //                     }
+                    //                 }
+                    //             } else if (label.equalsIgnoreCase("IRN_NO")) {
+                    //                 VendorInvoice_Info.put("IRN_Number", description);
+                    //             } else if (label.equalsIgnoreCase("eway_Bill")) {
+                    //                 VendorInvoice_Info.put("EwayBill_Number", REGEXFunctions.cleanString(description));
+                    //             } else if (label.equalsIgnoreCase("invoice_type")) {
+                    //                 VendorInvoice_Info.put("Type", REGEXFunctions.extractInvoiceType(REGEXFunctions.cleanString(description)));
+                    //             } else if (label.equalsIgnoreCase("invoice_number")) {
+                    //                 VendorInvoice_Info.put("Invoice_Number", (description));
+                    //             } else if (label.equalsIgnoreCase("invoice_date")) {
+                    //                 VendorInvoice_Info.put("Invoice_Date", OtherFunctions.getFormattedInvoiceDate(description,vendorCode));
+                    //             } else if (label.equalsIgnoreCase("PO_DATE")) {
+                    //                 VendorInvoice_Info.put("PO_Date", OtherFunctions.getDateFormatted(description));
+                    //             } else if (label.equalsIgnoreCase("vehicle_nbr")) {
+                    //                 VendorInvoice_Info.put("VehicleNumber", REGEXFunctions.cleanString(description));
+                    //             } else if (label.equalsIgnoreCase("taxable_value")) {
+                    //                 InvoiceTotal.put("TaxableValue", description);
+                    //             } else if (label.equalsIgnoreCase("amount")) {
+                    //                 InvoiceTotal.put("TotalInvoiceValue", description);
+                    //             } else if (label.equalsIgnoreCase("cgst_amount")) {
+                    //                 InvoiceTotal.put("CGSTAmount", description);
+                    //             } else if (label.equalsIgnoreCase("sgst_amount")) {
+                    //                 InvoiceTotal.put("SGSTAmount", description);
+                    //             } else if (label.equalsIgnoreCase("igst_amount")) {
+                    //                 InvoiceTotal.put("IGSTAmount", description);
+                    //             } else if (label.equalsIgnoreCase("cgst_percentage")) {
+                    //                 InvoiceTotal.put("CGSTRate", (description));
+                    //             } else if (label.equalsIgnoreCase("sgst_percentage")) {
+                    //                 InvoiceTotal.put("SGSTRate", (description));
+                    //             } else if (label.equalsIgnoreCase("igst_percentage")) {
+                    //                 InvoiceTotal.put("IGSTRate", (description));
+                    //             } else if (label.equalsIgnoreCase("DELIVERY_CHALLAN_NUMBER")) {
+                    //                 VendorInvoice_Info.put("DCNumber", REGEXFunctions.cleanString(description));
+                    //                 VendorInvoice_Info.put("TransactionType", "Job_Work");
+                    //                 VendorInvoice_Info.put("StoreID", ConfigurationManager.defaultDCStore);
+                    //             } else if (label.equalsIgnoreCase("WORK_ORDER_NUMBER")) {
+                    //                 VendorInvoice_Info.put("WorkOrderNumber", REGEXFunctions.cleanString(description));
+                    //             } else {
+                    //                 // VendorInvoice_Info.put("StoreID" , "Material Bill");
+                    //             }
+                    //         } else {
+                    //             x1 = cropper_x1;
+                    //             y1 = cropper_y1;
+                    //             x3 = cropper_x3;
+                    //             y3 = cropper_y3;
+                    //             String description_2 = OCRFunctions.findDescription(jsonArray, x1, y1, x3, y3, tolerance);
+                    //             String label = data.getJSONObject(k).getString("label");
+                    //             if (label.equalsIgnoreCase("PRODUCT_1")) {
+                    //                 invoice_line_obj_1.put("Item_Code", REGEXFunctions.cleanString(description_2));
+                    //             } else if (label.equalsIgnoreCase("HSN_CODE_1")) {
+                    //                 invoice_line_obj_1.put("HSN_SAC_Code", REGEXFunctions.cleanString(description_2));
+                    //             } else if (label.equalsIgnoreCase("QUANTITY_1")) {
+                    //                 invoice_line_obj_1.put("Item_Qty", (description_2));
+                    //                 InvoiceTotal.put("TotalWeight", description_2.replaceAll("[^\\d.]", ""));
+                    //             } else if (label.equalsIgnoreCase("UOM_1")) {
+                    //                 invoice_line_obj_1.put("UOM", REGEXFunctions.cleanString(description_2));
+                    //             } else if (label.equalsIgnoreCase("UNIT_RATE_1")) {
+                    //                 invoice_line_obj_1.put("Unit_Rate", (description_2.replaceAll("[^\\d.]", "")));
+                    //             } else if (label.equalsIgnoreCase("WEIGHT_1")) {
+                    //                 invoice_line_obj_1.put("Item_Weight", (description_2.replaceAll("[^\\d.]", "")));
+                    //             } else if (label.equalsIgnoreCase("AMOUNT_1")) {
+                    //                 invoice_line_obj_1.put("Extended_Price", (description_2.replaceAll("[^\\d.]", "")));
+                    //             } else if (label.equalsIgnoreCase("po_number")) {
+                    //                 String[] po_number_string = REGEXFunctions.splitString(description_2);
+                    //                 if (po_number_string.length > 1) {
+                    //                     String field1 = po_number_string[0].trim();
+                    //                     String field2 = po_number_string[1].trim();
+                    //                     if (REGEXFunctions.isValidNumber(field1)) {
+                    //                         VendorInvoice_Info.put("PO_Number", field1);
+                    //                         VendorInvoice_Info.put("PO_Type", field2);
+                    //                     } else if (REGEXFunctions.isValidNumber(field2)) {
+                    //                         VendorInvoice_Info.put("PO_Number", field2);
+                    //                         VendorInvoice_Info.put("PO_Type", field1);
 
-                                        }
-                                    } else {
-                                        String field1 = po_number_string[0].trim();
-                                        VendorInvoice_Info.put("PO_Number", field1);
-                                    }
+                    //                     }
+                    //                 } else {
+                    //                     String field1 = po_number_string[0].trim();
+                    //                     VendorInvoice_Info.put("PO_Number", field1);
+                    //                 }
 
-                                } else if (label.equalsIgnoreCase("IRN_NO")) {
-                                    VendorInvoice_Info.put("IRN_Number", description_2);
-                                } else if (label.equalsIgnoreCase("eway_Bill")) {
-                                    VendorInvoice_Info.put("EwayBill_Number", REGEXFunctions.cleanString(description_2));
-                                } else if (label.equalsIgnoreCase("invoice_type")) {
-                                    VendorInvoice_Info.put("Type",REGEXFunctions.extractInvoiceType(REGEXFunctions.cleanString(description_2)));
-                                } else if (label.equalsIgnoreCase("invoice_number")) {
-                                    VendorInvoice_Info.put("Invoice_Number", description_2);
-                                } else if (label.equalsIgnoreCase("invoice_date")) {
-                                    VendorInvoice_Info.put("Invoice_Date", OtherFunctions.getFormattedInvoiceDate(description_2,vendorCode));
-                                } else if (label.equalsIgnoreCase("PO_DATE")) {
-                                    VendorInvoice_Info.put("PO_Date", OtherFunctions.getDateFormatted(description_2));
-                                } else if (label.equalsIgnoreCase("vehicle_nbr")) {
-                                    VendorInvoice_Info.put("VehicleNumber", REGEXFunctions.cleanString(description_2));
-                                } else if (label.equalsIgnoreCase("taxable_value")) {
-                                    InvoiceTotal.put("TaxableValue", description_2);
-                                } else if (label.equalsIgnoreCase("amount")) {
-                                    InvoiceTotal.put("TotalInvoiceValue", description_2);
-                                } else if (label.equalsIgnoreCase("cgst_amount")) {
-                                    InvoiceTotal.put("CGSTAmount", description_2);
-                                } else if (label.equalsIgnoreCase("sgst_amount")) {
-                                    InvoiceTotal.put("SGSTAmount", description_2);
-                                } else if (label.equalsIgnoreCase("igst_amount")) {
-                                    InvoiceTotal.put("IGSTAmount", description_2);
-                                } else if (label.equalsIgnoreCase("cgst_percentage")) {
-                                    InvoiceTotal.put("CGSTRate", (description_2));
-                                } else if (label.equalsIgnoreCase("sgst_percentage")) {
-                                    InvoiceTotal.put("SGSTRate", (description_2));
-                                } else if (label.equalsIgnoreCase("igst_percentage")) {
-                                    InvoiceTotal.put("IGSTRate", (description_2));
-                                } else if (label.equalsIgnoreCase("DELIVERY_CHALLAN_NUMBER")) {
-                                    VendorInvoice_Info.put("DCNumber", REGEXFunctions.cleanString(description_2));
-                                    VendorInvoice_Info.put("TransactionType", "Job_Work");
-                                    VendorInvoice_Info.put("StoreID", ConfigurationManager.defaultDCStore);
-                                } else if (label.equalsIgnoreCase("WORK_ORDER_NUMBER")) {
-                                    VendorInvoice_Info.put("WorkOrderNumber", REGEXFunctions.cleanString(description_2));
-                                } else {
-                                    // VendorInvoice_Info.put("StoreID" , "Material Bill");
+                    //             } else if (label.equalsIgnoreCase("IRN_NO")) {
+                    //                 VendorInvoice_Info.put("IRN_Number", description_2);
+                    //             } else if (label.equalsIgnoreCase("eway_Bill")) {
+                    //                 VendorInvoice_Info.put("EwayBill_Number", REGEXFunctions.cleanString(description_2));
+                    //             } else if (label.equalsIgnoreCase("invoice_type")) {
+                    //                 VendorInvoice_Info.put("Type",REGEXFunctions.extractInvoiceType(REGEXFunctions.cleanString(description_2)));
+                    //             } else if (label.equalsIgnoreCase("invoice_number")) {
+                    //                 VendorInvoice_Info.put("Invoice_Number", description_2);
+                    //             } else if (label.equalsIgnoreCase("invoice_date")) {
+                    //                 VendorInvoice_Info.put("Invoice_Date", OtherFunctions.getFormattedInvoiceDate(description_2,vendorCode));
+                    //             } else if (label.equalsIgnoreCase("PO_DATE")) {
+                    //                 VendorInvoice_Info.put("PO_Date", OtherFunctions.getDateFormatted(description_2));
+                    //             } else if (label.equalsIgnoreCase("vehicle_nbr")) {
+                    //                 VendorInvoice_Info.put("VehicleNumber", REGEXFunctions.cleanString(description_2));
+                    //             } else if (label.equalsIgnoreCase("taxable_value")) {
+                    //                 InvoiceTotal.put("TaxableValue", description_2);
+                    //             } else if (label.equalsIgnoreCase("amount")) {
+                    //                 InvoiceTotal.put("TotalInvoiceValue", description_2);
+                    //             } else if (label.equalsIgnoreCase("cgst_amount")) {
+                    //                 InvoiceTotal.put("CGSTAmount", description_2);
+                    //             } else if (label.equalsIgnoreCase("sgst_amount")) {
+                    //                 InvoiceTotal.put("SGSTAmount", description_2);
+                    //             } else if (label.equalsIgnoreCase("igst_amount")) {
+                    //                 InvoiceTotal.put("IGSTAmount", description_2);
+                    //             } else if (label.equalsIgnoreCase("cgst_percentage")) {
+                    //                 InvoiceTotal.put("CGSTRate", (description_2));
+                    //             } else if (label.equalsIgnoreCase("sgst_percentage")) {
+                    //                 InvoiceTotal.put("SGSTRate", (description_2));
+                    //             } else if (label.equalsIgnoreCase("igst_percentage")) {
+                    //                 InvoiceTotal.put("IGSTRate", (description_2));
+                    //             } else if (label.equalsIgnoreCase("DELIVERY_CHALLAN_NUMBER")) {
+                    //                 VendorInvoice_Info.put("DCNumber", REGEXFunctions.cleanString(description_2));
+                    //                 VendorInvoice_Info.put("TransactionType", "Job_Work");
+                    //                 VendorInvoice_Info.put("StoreID", ConfigurationManager.defaultDCStore);
+                    //             } else if (label.equalsIgnoreCase("WORK_ORDER_NUMBER")) {
+                    //                 VendorInvoice_Info.put("WorkOrderNumber", REGEXFunctions.cleanString(description_2));
+                    //             } else {
+                    //                 // VendorInvoice_Info.put("StoreID" , "Material Bill");
 
-                                }
-                            }
-                        }
+                    //             }
+                    //         }
+                    //     }
 
-                    }
+                    // }
                     for (String matchedString : matchedStrings) {
                         if (matchedString.contains("AABCR3925R")) {
                             final_json_payload.put("billto_gstin", matchedString);
@@ -267,16 +267,16 @@ public class OCR_Sample {
                     }
                     // System.out.println(supplier_gstin);
 
-                    if (flag_for_GSTIN) {
+                    // if (flag_for_GSTIN) {
 
                         Supplier_Obj = Supplier_Object;
-                        System.out.println(Supplier_Obj);
+                    //     System.out.println(Supplier_Obj);
                         BillTo_Obj = BillToObj;
                         
-                        JSONArray po_types = new JSONArray();
-                        po_types.put(0, "OB");
-                        po_types.put(1, "OH");
-                        po_types.put(2, "OS");
+                    //     JSONArray po_types = new JSONArray();
+                    //     po_types.put(0, "OB");
+                    //     po_types.put(1, "OH");
+                    //     po_types.put(2, "OS");
                  
                         ShipTo_Obj = ShipToObj;
                         if ((VendorInvoice_Info.optInt("DCNumber", 0)) != 0) {
@@ -305,104 +305,105 @@ public class OCR_Sample {
                             }
                         }
 
-                        invoice_lines.put(invoice_line_obj_1);
-                        System.out.println("invoice line form JDE : "+invoice_lines);
+                    //     invoice_lines.put(invoice_line_obj_1);
+                    //     System.out.println("invoice line form JDE : "+invoice_lines);
                         PO_Lines_Items.put(po_line_obj);
-                        final_json_payload.put("Invoice_lines", invoice_lines);
+                    //     final_json_payload.put("Invoice_lines", invoice_lines);
 
                         Invoice_Data.put("VendorInfo", Supplier_Obj);
                         Invoice_Data.put("BillToInfo", BillTo_Obj);
                         Invoice_Data.put("ShipToInfo", ShipTo_Obj);
-                        Invoice_Data.put("Invoice_lines", invoice_lines);
-                        Invoice_Data.put("Vendor_Invoice_Info", VendorInvoice_Info);
-                        Invoice_Data.put("InvoiceTotal", InvoiceTotal);
+                        // Invoice_Data.put("Invoice_lines", invoice_lines);
+                        // Invoice_Data.put("Vendor_Invoice_Info", VendorInvoice_Info);
+                        // Invoice_Data.put("InvoiceTotal", InvoiceTotal);
                         Invoice_Data.put("PO_Lines_Items", PO_Lines_Items);
 
                         System.out.println(Invoice_Data);
-                        System.out.println(final_json_payload);
+                    //     System.out.println(final_json_payload);
 
                         Date currentDate = new Date();
 
-                        // Define the date and time format patterns
-                        // SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
+                    //     // Define the date and time format patterns
+                        SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
                         SimpleDateFormat timeFormat = new SimpleDateFormat("hh:mm:ss a");
 
-                        // Format the date and time
-                        // String formattedDate = dateFormat.format(currentDate);
+                    //     // Format the date and time
+                        String formattedDate = dateFormat.format(currentDate);
                         String formattedTime = timeFormat.format(currentDate);
 
                         JSONObject gate_entry_payload = new JSONObject();
-                        // JSONArray gateDetails = new JSONArray();
-                        // JSONObject gate_entry_line_payload = new JSONObject();
-                        try {
-                            System.out.println(VendorInvoice_Info.getString("Invoice_Number"));
-                            System.out.println(VendorInvoice_Info.getString("Invoice_Date"));
-                        } catch (Exception e) {
-                            VendorInvoice_Info.put("Invoice_Number", "");
-                            VendorInvoice_Info.put("Invoice_Date", "");
-                        }
-                        gate_entry_payload.put("invoice_number",  REGEXFunctions.removeSpaces(VendorInvoice_Info.getString("Invoice_Number")));
-                        gate_entry_payload.put("po_number", VendorInvoice_Info.optInt("PO_Number", 0));
-                        gate_entry_payload.put("po_type", VendorInvoice_Info.optString("PO_Type", ""));
+                    //     // JSONArray gateDetails = new JSONArray();
+                    //     // JSONObject gate_entry_line_payload = new JSONObject();
+                    //     try {
+                    //         System.out.println(VendorInvoice_Info.getString("Invoice_Number"));
+                    //         System.out.println(VendorInvoice_Info.getString("Invoice_Date"));
+                    //     } catch (Exception e) {
+                    //         VendorInvoice_Info.put("Invoice_Number", "");
+                    //         VendorInvoice_Info.put("Invoice_Date", "");
+                    //     }
+                    //     gate_entry_payload.put("invoice_number",  REGEXFunctions.removeSpaces(VendorInvoice_Info.getString("Invoice_Number")));
+                    //     gate_entry_payload.put("po_number", VendorInvoice_Info.optInt("PO_Number", 0));
+                    //     gate_entry_payload.put("po_type", VendorInvoice_Info.optString("PO_Type", ""));
 
-                        // clearing invoice number before submitting
-                        String tempInvoiceNumber = gate_entry_payload.optString("invoice_number", "");
-                        // String tempInvoiceNumber = "INVOICENo.: abxd3234E!/-&";
-                        tempInvoiceNumber = tempInvoiceNumber.replaceAll("(?i)DeliveryNote", "").replaceAll("(?i)InvoiceNo.", "").replaceAll("(?i)InvoiceNo.:", "").replaceAll("(?i)No.", "").replaceAll("(?i)No:", "").replaceAll("(?i)Invoice", "").replaceAll("\\s", "").replaceAll("[^A-Za-z0-9/-]", "");
-                        gate_entry_payload.put("invoice_number", tempInvoiceNumber);
+                    //     // clearing invoice number before submitting
+                    //     String tempInvoiceNumber = gate_entry_payload.optString("invoice_number", "");
+                    //     // String tempInvoiceNumber = "INVOICENo.: abxd3234E!/-&";
+                    //     tempInvoiceNumber = tempInvoiceNumber.replaceAll("(?i)DeliveryNote", "").replaceAll("(?i)InvoiceNo.", "").replaceAll("(?i)InvoiceNo.:", "").replaceAll("(?i)No.", "").replaceAll("(?i)No:", "").replaceAll("(?i)Invoice", "").replaceAll("\\s", "").replaceAll("[^A-Za-z0-9/-]", "");
+                    //     gate_entry_payload.put("invoice_number", tempInvoiceNumber);
                         
-                        // ASN - Code starts  --------------------------------------
+                    //     // ASN - Code starts  --------------------------------------
 
-                        // if (!tempInvoiceNumber.isEmpty()) {
-                        //     String paramter_duplicate = ConfigurationManager.backendBaseURL+"/ap_automation_backend/gate/getAll?vendor=" + vendorCode + "&invoice=" + tempInvoiceNumber + "";
-                        //     JSONObject duplicate_invoice = APBackendAPICall.getDuplicateCheck(paramter_duplicate);
-                        //     if (!duplicate_invoice.isNull("data")) {
-                        //         // String dataValue = duplicate_invoice.getString("data");
-                        //         System.out.println("Duplicate Scan Found ");
-                        //         connection.close();
-                        //         return "Duplicate Invoice";
-                        //     }else{
-                        //         System.out.println("not duplicate");
-                        //         try {
-                        //             JSONArray response = CallASN.callASN(vendorCode,tempInvoiceNumber);
-                        //             JSONObject ASNResponse = (JSONObject) response.get(0);
-                        //             System.out.println(ASNResponse);
-                        //             return CallASN.processASN(gate_entry_payload, ASNResponse, VendorInvoice_Info, formattedTime, Supplier_Obj, BillTo_Obj, ShipTo_Obj, file_name);
+                    //     // if (!tempInvoiceNumber.isEmpty()) {
+                    //     //     String paramter_duplicate = ConfigurationManager.backendBaseURL+"/ap_automation_backend/gate/getAll?vendor=" + vendorCode + "&invoice=" + tempInvoiceNumber + "";
+                    //     //     JSONObject duplicate_invoice = APBackendAPICall.getDuplicateCheck(paramter_duplicate);
+                    //     //     if (!duplicate_invoice.isNull("data")) {
+                    //     //         // String dataValue = duplicate_invoice.getString("data");
+                    //     //         System.out.println("Duplicate Scan Found ");
+                    //     //         connection.close();
+                    //     //         return "Duplicate Invoice";
+                    //     //     }else{
+                    //     //         System.out.println("not duplicate");
+                    //     //         try {
+                    //     //             JSONArray response = CallASN.callASN(vendorCode,tempInvoiceNumber);
+                    //     //             JSONObject ASNResponse = (JSONObject) response.get(0);
+                    //     //             System.out.println(ASNResponse);
+                    //     //             return CallASN.processASN(gate_entry_payload, ASNResponse, VendorInvoice_Info, formattedTime, Supplier_Obj, BillTo_Obj, ShipTo_Obj, file_name);
                                     
                                     
-                        //         } catch (Exception e) {
-                        //             e.printStackTrace();
-                        //             
-                        //         }
-                        //     }
+                    //     //         } catch (Exception e) {
+                    //     //             e.printStackTrace();
+                    //     //             
+                    //     //         }
+                    //     //     }
                             
-                        // }
+                    //     // }
                         
-                        // ASN - Code ends --------------------------------------
+                    //     // ASN - Code ends --------------------------------------
 
-                        gate_entry_payload.put("vehicle_nbr",REGEXFunctions.extractVehicleNumber(VendorInvoice_Info.optString("VehicleNumber")));
+                    //     gate_entry_payload.put("vehicle_nbr",REGEXFunctions.extractVehicleNumber(VendorInvoice_Info.optString("VehicleNumber")));
                         gate_entry_payload.put("vendorname", Supplier_Obj.optString("MailingName", ""));
-                        gate_entry_payload.put("weight", REGEXFunctions.parseStringToFloat(InvoiceTotal.optString("TotalWeight", "0").replaceAll("[^\\d.]", "")));
-                        gate_entry_payload.put("division", VendorInvoice_Info.optString("WorkOrderType", ""));
+                    //     gate_entry_payload.put("weight", REGEXFunctions.parseStringToFloat(InvoiceTotal.optString("TotalWeight", "0").replaceAll("[^\\d.]", "")));
+                        // gate_entry_payload.put("division", VendorInvoice_Info.optString("WorkOrderType", ""));
+                        gate_entry_payload.put("division", "");
                         gate_entry_payload.put("work_order_type", VendorInvoice_Info.optString("WorkOrderType", ""));
-                        gate_entry_payload.put("vendor_code", Supplier_Obj.getInt("AddressBookCode"));
+                    //     gate_entry_payload.put("vendor_code", Supplier_Obj.getInt("AddressBookCode"));
                         gate_entry_payload.put("in_time", formattedTime);
 
                         gate_entry_payload.put("company_code", ConfigurationManager.companyCode);
                         gate_entry_payload.put("business_unit", ConfigurationManager.bussinesUnit);
                         gate_entry_payload.put("unitName", ConfigurationManager.unitName);
                         
-                        gate_entry_payload.put("doc_company", "");
-                        gate_entry_payload.put("state", "");
-                        gate_entry_payload.put("invoice_type", VendorInvoice_Info.optString("Type", ""));
-                        gate_entry_payload.put("invoice_date", REGEXFunctions.removeSpaces(VendorInvoice_Info.getString("Invoice_Date")));
+                    //     gate_entry_payload.put("doc_company", "");
+                    //     gate_entry_payload.put("state", "");
+                        gate_entry_payload.put("invoice_type", "TAX INVOICE");
+                    //     gate_entry_payload.put("invoice_date", REGEXFunctions.removeSpaces(VendorInvoice_Info.getString("Invoice_Date")));
                         gate_entry_payload.put("currency_code", "INR");
-                        gate_entry_payload.put("amount",  REGEXFunctions.parseStringToFloat(InvoiceTotal.optString("TotalInvoiceValue", "")));
-                        gate_entry_payload.put("supplier_gstin", Supplier_Obj.optString("GSTIN", ""));
+                    //     gate_entry_payload.put("amount",  REGEXFunctions.parseStringToFloat(InvoiceTotal.optString("TotalInvoiceValue", "")));
+                    //     gate_entry_payload.put("supplier_gstin", Supplier_Obj.optString("GSTIN", ""));
                         gate_entry_payload.put("source", "OCR");
-                        gate_entry_payload.put("tds_code", "");
-                        gate_entry_payload.put("eway_Bill", VendorInvoice_Info.optString("EwayBill_Number", ""));
-                        gate_entry_payload.put("storeId", VendorInvoice_Info.optString("StoreID", ConfigurationManager.defaultStore));
+                    //     gate_entry_payload.put("tds_code", "");
+                    //     gate_entry_payload.put("eway_Bill", VendorInvoice_Info.optString("EwayBill_Number", ""));
+                        gate_entry_payload.put("storeId", "Main Store");
 
                         gate_entry_payload.put("billto_name", BillTo_Obj.optString("MailingName", ""));
                         gate_entry_payload.put("billto_address1", BillTo_Obj.optString("AddressLine1", ""));
@@ -422,23 +423,23 @@ public class OCR_Sample {
                         gate_entry_payload.put("shipto_zipcode", ShipTo_Obj.optString("PinCode", ""));
                         gate_entry_payload.put("shipto_gstin", ShipTo_Obj.optString("GSTIN", ""));
 
-                        gate_entry_payload.put("poDate", VendorInvoice_Info.optString("PO_Date", ""));
-                        gate_entry_payload.put("irn_number", VendorInvoice_Info.optString("IRN_Number", ""));
+                    //     gate_entry_payload.put("poDate", VendorInvoice_Info.optString("PO_Date", ""));
+                    //     gate_entry_payload.put("irn_number", VendorInvoice_Info.optString("IRN_Number", ""));
                         gate_entry_payload.put("supplierInvoiceNbr", VendorInvoice_Info.optString("Invoice_Number", ""));
                         gate_entry_payload.put("workOrderNumber", VendorInvoice_Info.optInt("WorkOrderNumber", 0));
-                        gate_entry_payload.put("deliveryChallanNumber", VendorInvoice_Info.optString("DCNumber", ""));
-                        gate_entry_payload.put("transactionType",   VendorInvoice_Info.optString("TransactionType", "Material_Bill"));
+                        gate_entry_payload.put("deliveryChallanNumber", "");
+                    //     gate_entry_payload.put("transactionType",   VendorInvoice_Info.optString("TransactionType", "Material_Bill"));
 
-                        gate_entry_payload.put("cgst_percentage", (InvoiceTotal.optString("CGSTRate", "")));
-                        gate_entry_payload.put("sgst_percentage", (InvoiceTotal.optString("SGSTRate", "")));
-                        gate_entry_payload.put("igst_percentage", (InvoiceTotal.optString("IGSTRate", "")));
+                    //     gate_entry_payload.put("cgst_percentage", (InvoiceTotal.optString("CGSTRate", "")));
+                    //     gate_entry_payload.put("sgst_percentage", (InvoiceTotal.optString("SGSTRate", "")));
+                    //     gate_entry_payload.put("igst_percentage", (InvoiceTotal.optString("IGSTRate", "")));
 
-                        gate_entry_payload.put("cgst_amount",REGEXFunctions.parseStringToFloat(InvoiceTotal.optString("SGSTAmount", "").replaceAll("[^\\d.]", "")));
-                        gate_entry_payload.put("sgst_amount",REGEXFunctions.parseStringToFloat(InvoiceTotal.optString("SGSTAmount", "").replaceAll("[^\\d.]", "")));
-                        gate_entry_payload.put("igst_amount",REGEXFunctions.parseStringToFloat(InvoiceTotal.optString("IGSTAmount", "").replaceAll("[^\\d.]", "")));
+                    //     gate_entry_payload.put("cgst_amount",REGEXFunctions.parseStringToFloat(InvoiceTotal.optString("SGSTAmount", "").replaceAll("[^\\d.]", "")));
+                    //     gate_entry_payload.put("sgst_amount",REGEXFunctions.parseStringToFloat(InvoiceTotal.optString("SGSTAmount", "").replaceAll("[^\\d.]", "")));
+                    //     gate_entry_payload.put("igst_amount",REGEXFunctions.parseStringToFloat(InvoiceTotal.optString("IGSTAmount", "").replaceAll("[^\\d.]", "")));
 
-                        gate_entry_payload.put("taxable_value",REGEXFunctions.parseStringToFloat(InvoiceTotal.optString("TaxableValue", "0").replaceAll("[^\\d.]", "")));
-                        gate_entry_payload.put("taxable_amount",REGEXFunctions.parseStringToFloat(InvoiceTotal.optString("TaxableValue", "0").replaceAll("[^\\d.]", "")));
+                    //     gate_entry_payload.put("taxable_value",REGEXFunctions.parseStringToFloat(InvoiceTotal.optString("TaxableValue", "0").replaceAll("[^\\d.]", "")));
+                        gate_entry_payload.put("taxable_amount",0);
 
                         JSONObject gate_status = new JSONObject();
                         gate_status.put("code", 100);
@@ -447,18 +448,18 @@ public class OCR_Sample {
                         
 
                         JSONArray OCR_gateDetails = new JSONArray();
-                        OCR_gateDetails = OCRFunctions.getItemsDetails(jsonArray.toString(), Supplier_Obj.getInt("AddressBookCode"));
-                        if (OCR_gateDetails == null) {
-                            return "Error: Train Detail Area to blank.";
-                        }
-                        System.out.println("Details Line==============");
-                        System.out.println(OCR_gateDetails);
+                    //     OCR_gateDetails = OCRFunctions.getItemsDetails(jsonArray.toString(), Supplier_Obj.getInt("AddressBookCode"));
+                    //     if (OCR_gateDetails == null) {
+                    //         return "Error: Train Detail Area to blank.";
+                    //     }
+                    //     System.out.println("Details Line==============");
+                    //     System.out.println(OCR_gateDetails);
                         gate_entry_payload.put("details", OCR_gateDetails);
-                        System.out.println("Details Line==============");
+                    //     System.out.println("Details Line==============");
                         
-                        String tempInvoiceAmount = gate_entry_payload.optString("amount", "");
-                        tempInvoiceAmount = tempInvoiceAmount.replaceAll("[^\\d.]", "");
-                        gate_entry_payload.put("amount", tempInvoiceAmount);
+                    //     String tempInvoiceAmount = gate_entry_payload.optString("amount", "");
+                    //     tempInvoiceAmount = tempInvoiceAmount.replaceAll("[^\\d.]", "");
+                    //     gate_entry_payload.put("amount", tempInvoiceAmount);
 
                         // System.out.println(gate_entry_payload);
                         // String invoice_num = gate_entry_payload.getString("invoice_number").replace("\"", "").replace("|", "");
@@ -498,26 +499,26 @@ public class OCR_Sample {
                                         
                                     }
                                 });
-                                Double taxable_value =Double.parseDouble(gate_entry_payload.get("taxable_value").toString());
-                                Double amount =Double.parseDouble(gate_entry_payload.get("amount").toString());
-                                int poNumber =Integer.parseInt(gate_entry_payload.get("po_number").toString());
+                                // Double taxable_value =Double.parseDouble(gate_entry_payload.get("taxable_value").toString());
+                                // Double amount =Double.parseDouble(gate_entry_payload.get("amount").toString());
+                                // int poNumber =Integer.parseInt(gate_entry_payload.get("po_number").toString());
                                 // =============== vertex calling conditions
                                 
                                 if (pageCount == 1) {
                                     // Assuming vendor_code is a key in your JSON object
-                                    String vendorCodeValue = gate_entry_payload.optString("vendor_code", ""); // Retrieve vendor_code value
+                                    String vendorCodeValue = vendorCode; // Retrieve vendor_code value
                                     vendorCodeValue = vendorCodeValue.trim(); // Trim the value
                                     gate_entry_payload.put("vendor_code", vendorCodeValue);
                                     
                                     //===== Vertex AI call =====
                                    
-                                    if (details_vertex_flag[0] || gate_entry_payload.getString("invoice_number").isEmpty() || gate_entry_payload.getString("invoice_date").isEmpty() || poNumber==0 || taxable_value==0 || amount == 0) {
-                                        System.out.println("empty");
-                                        gate_entry_payload = VertexAIDocument.sendToVertexAI(gate_entry_payload,file_name,vertexResponse);
-                                    }else{
-                                        System.out.println("not empyt");
-                                        System.out.println(gate_entry_payload);
-                                    }
+                                    gate_entry_payload = VertexAIDocument.sendToVertexAI(gate_entry_payload,file_name,vertexResponse);
+                                    // if (details_vertex_flag[0] || gate_entry_payload.getString("invoice_number").isEmpty() || gate_entry_payload.getString("invoice_date").isEmpty() || poNumber==0 || taxable_value==0 || amount == 0) {
+                                    //     System.out.println("empty");
+                                    // }else{
+                                    //     System.out.println("not empyt");
+                                    //     System.out.println(gate_entry_payload);
+                                    // }
 
                                     //===== Vertex AI call =====
                                     String invoice_num = gate_entry_payload.getString("invoice_number").replace("\"", "").replace("|", "");
@@ -530,18 +531,18 @@ public class OCR_Sample {
                                     
                                     if (invoiceDateValidation) {
                                         System.out.println("date is greater than current date : "+invoiceDateValidation);
-                                        connection.close();
+                                        // connection.close();
                                         return "Error: Invoice Date is greater than current date!";
                                     }
                                 
                                     if (!duplicate_invoice.isNull("data")) {
                                         System.out.println("Duplicate Scan Found ");
-                                        connection.close();
+                                        // connection.close();
                                        
                                         return "Duplicate Invoice";
                                     }else{
                                         Gate_Number = APBackendAPICall.postGATEData(gate_entry_payload, file_name);
-                                        connection.close();
+                                        // connection.close();
                                         return Gate_Number;
                                     }
                                     
@@ -574,18 +575,18 @@ public class OCR_Sample {
                                     
                                     if (invoiceDateValidation) {
                                         System.out.println("date is greater than current date : "+invoiceDateValidation);
-                                        connection.close();
+                                        // connection.close();
                                         return "Error: Invoice Date is greater than current date!";
                                     }
                                 
                                     if (!duplicate_invoice.isNull("data")) {
                                         System.out.println("Duplicate Scan Found ");
                                      
-                                        connection.close();
+                                        // connection.close();
                                         return "Duplicate Invoice";
                                     }else{
                                         Gate_Number = APBackendAPICall.postGATEData(documentAI_payload, file_name);
-                                        connection.close();
+                                        // connection.close();
                                         return Gate_Number;
                                     }
 
@@ -595,11 +596,12 @@ public class OCR_Sample {
                                 e.printStackTrace();
                             }
                         // }
-                    }
+                    // }
 
-                }else{
-                    return "Error: Center not found";
-                }
+                // }
+                // else{
+                //     return "Error: Center not found";
+                // }
             } catch (SQLException e) {
                 e.printStackTrace();
                 return null;
@@ -607,9 +609,10 @@ public class OCR_Sample {
                 throw new RuntimeException(e);
 
             }
-        } catch (JSONException e) {
+        }catch (JSONException e) {
             e.printStackTrace();
         }
         return null;
     }
 }
+

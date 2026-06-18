@@ -97,11 +97,17 @@ public class OtherFunctions {
         date_input = date_input.replaceAll("^[^a-zA-Z0-9]+|[^a-zA-Z0-9]+$", "");
         if (inputFormatters.size() == 0) {
             String jsonResponse = JDEFunctions.sendJDEGetRequest(ConfigurationManager.backendBaseURL+"/ap_automation_backend/ocrtraining/get?supplier="+vendorCode+"&template=Template_1", "Backend");
-            JSONArray res = new JSONArray(jsonResponse);
-            System.out.println("Date format saved in Database : "+res.getJSONObject(0).getString("date_formate"));
-            inputFormatters.add(DateTimeFormatter.ofPattern(res.getJSONObject(0).getString("date_formate"))); 
-
-            dateFormat = res.getJSONObject(0).getString("date_formate"); 
+            JSONArray res = new JSONArray();
+            try {
+                res = new JSONArray(jsonResponse);
+                System.out.println("Date format saved in Database : "+res.getJSONObject(0).getString("date_formate"));
+                inputFormatters.add(DateTimeFormatter.ofPattern(res.getJSONObject(0).getString("date_formate"))); 
+    
+                dateFormat = res.getJSONObject(0).getString("date_formate"); 
+            } catch (Exception e) {
+                // TODO: handle exception
+                // return 
+            }
 
         }
         
